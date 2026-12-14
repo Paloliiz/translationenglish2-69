@@ -16,7 +16,7 @@
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
             z-index: 9999; background-size: 100% 4px, 6px 100%; pointer-events: none;
         }
-        .container { position: relative; z-index: 1; max-width: 800px; width: 100%; background: rgba(15, 15, 15, 0.95); border: 2px solid #ff9800; padding: 25px; box-shadow: 0 0 30px rgba(255,152,0,0.2); border-radius: 8px; }
+        .container { position: relative; z-index: 1; max-width: 800px; width: 100%; background: rgba(15, 15, 15, 0.95); border: 2px solid #ff9800; padding: 25px; box-shadow: 0 0 30px rgba(255,152,0,0.2); border-radius: 8px; box-sizing: border-box; }
         
         header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #ff9800; padding-bottom: 10px; margin-bottom: 20px; }
         header h1 { margin: 0; color: #ff9800; font-size: 24px; text-shadow: 0 0 10px rgba(255,152,0,0.5); }
@@ -25,24 +25,20 @@
 
         .timer { font-size: 24px; font-weight: bold; color: #00bfff; text-align: center; margin-bottom: 20px; text-shadow: 0 0 10px rgba(0,191,255,0.5); }
         
-        /* Game Container */
         .game-area { min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .instruction { color: #aaa; font-size: 16px; margin-bottom: 20px; text-align: center; }
 
-        /* Memory Game Styles */
         .memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; width: 100%; max-width: 600px; }
-        .mem-card { background: #ff9800; color: #000; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; cursor: pointer; border-radius: 5px; transition: 0.3s; border: 2px solid #e65100; }
-        .mem-card.flipped { background: #0a0a0a; color: #00ff00; font-size: 16px; border-color: #00ff00; }
+        .mem-card { background: #ff9800; color: #000; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; cursor: pointer; border-radius: 5px; transition: 0.3s; border: 2px solid #e65100; padding: 6px; text-align: center; }
+        .mem-card.flipped { background: #0a0a0a; color: #00ff00; font-size: 15px; border-color: #00ff00; }
         .mem-card.matched { background: rgba(0,255,0,0.2); color: #00ff00; border-color: #00ff00; opacity: 0.6; cursor: default; }
 
-        /* Error Hunt / Choice Styles */
-        .error-sentence { font-size: 22px; color: #fff; padding: 20px; background: #000; border: 1px dashed #555; text-align: center; margin-bottom: 20px; width: 100%; }
-        .choice-btn { width: 100%; background: #111; color: #ffeb3b; border: 1px solid #ffeb3b; padding: 15px; margin-bottom: 10px; font-size: 16px; cursor: pointer; transition: 0.2s; font-family: inherit; font-weight: bold; }
+        .error-sentence { font-size: 20px; color: #fff; padding: 20px; background: #000; border: 1px dashed #555; text-align: center; margin-bottom: 20px; width: 100%; box-sizing: border-box; font-family: 'Arial', sans-serif; line-height: 1.5; }
+        .choice-btn { width: 100%; background: #111; color: #ffeb3b; border: 1px solid #ffeb3b; padding: 15px; margin-bottom: 10px; font-size: 16px; cursor: pointer; transition: 0.2s; font-family: 'Arial', sans-serif; font-weight: bold; }
         .choice-btn:hover { background: #ffeb3b; color: #000; }
         .choice-btn.correct { background: #00ff00; color: #000; border-color: #00ff00; }
         .choice-btn.wrong { background: #ff5252; color: #fff; border-color: #ff5252; }
 
-        /* Scramble Styles */
         .scramble-drop { min-height: 60px; width: 100%; border: 2px dashed #00bfff; display: flex; flex-wrap: wrap; gap: 10px; padding: 15px; box-sizing: border-box; margin-bottom: 20px; align-items: center; justify-content: center; background: rgba(0,191,255,0.05); }
         .scramble-bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
         .word-chip { background: #222; color: #fff; border: 1px solid #00bfff; padding: 10px 15px; cursor: pointer; font-weight: bold; font-family: inherit; transition: 0.2s; user-select: none; }
@@ -53,6 +49,7 @@
         .reward-box h2 { color: #00ff00; font-size: 32px; text-shadow: 0 0 15px rgba(0,255,0,0.6); }
         .reward-text { font-size: 24px; color: #ffeb3b; margin: 20px 0; }
         .btn-claim { background: #00aa00; color: #fff; padding: 15px 30px; border: none; font-size: 18px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; font-family: inherit; }
+        .btn-claim:disabled { background: #333; color: #777; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -96,7 +93,11 @@
                 osc.type = 'sine'; osc.frequency.setValueAtTime(600, now); osc.frequency.setValueAtTime(800, now + 0.1);
                 gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
                 osc.start(now); osc.stop(now + 0.3);
-            } else if (type === 'wrong') {
+            } else if (type === 'success') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.08); osc.frequency.setValueAtTime(783.99, now + 0.16);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+            } else if (type === 'wrong' || type === 'error') {
                 osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now); osc.frequency.setValueAtTime(100, now + 0.1);
                 gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
                 osc.start(now); osc.stop(now + 0.2);
@@ -110,6 +111,7 @@
         // ================= GAME LOGIC =================
         let timeLeft = 45;
         let timerInterval;
+        let isGameOver = false;
         let gameType = Math.floor(Math.random() * 3); // สุ่มเกม 0, 1, 2
 
         document.addEventListener("DOMContentLoaded", () => {
@@ -119,22 +121,39 @@
 
         function abortMission() { playSound('click'); window.location.href = 'index.html'; }
 
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            display.innerText = `TIME: ${Math.max(timeLeft, 0)}s`;
+            if (timeLeft <= 10) display.style.color = '#ff5252';
+        }
+
+        function handleFail() {
+            if (isGameOver) return;
+            isGameOver = true;
+            clearInterval(timerInterval);
+            playSound('wrong');
+            alert("MISSION FAILED: หมดเวลา! คุณจะถูกส่งกลับศูนย์บัญชาการ");
+            window.location.href = 'index.html';
+        }
+
         function startTimer() {
             timerInterval = setInterval(() => {
+                if (isGameOver) return;
                 timeLeft--;
-                document.getElementById('timer-display').innerText = `TIME: ${timeLeft}s`;
-                if(timeLeft <= 10) document.getElementById('timer-display').style.color = '#ff5252';
-                
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    playSound('wrong');
-                    alert("MISSION FAILED: หมดเวลา! คุณจะถูกส่งกลับศูนย์บัญชาการ");
-                    window.location.href = 'index.html';
-                }
+                updateTimerDisplay();
+                if (timeLeft <= 0) handleFail();
             }, 1000);
         }
 
+        function penalizeTime(sec) {
+            timeLeft = Math.max(timeLeft - sec, 0);
+            updateTimerDisplay();
+            if (timeLeft <= 0) handleFail();
+        }
+
         function gameWon() {
+            if (isGameOver) return;
+            isGameOver = true;
             clearInterval(timerInterval);
             playSound('win');
             document.getElementById('game-area').style.display = 'none';
@@ -144,8 +163,8 @@
 
         function startGame() {
             startTimer();
-            if(gameType === 0) initMemoryGame();
-            else if(gameType === 1) initErrorHunt();
+            if (gameType === 0) initMemoryGame();
+            else if (gameType === 1) initErrorHunt();
             else initScramble();
         }
 
@@ -155,48 +174,80 @@
         
         function initMemoryGame() {
             const area = document.getElementById('game-area');
-            const pairs = [
-                {en: 'Pad Thai', th: 'ผัดไทย (ชื่อเฉพาะ)'},
-                {en: 'River Prawn', th: 'กุ้งแม่น้ำ'},
-                {en: 'Residence', th: 'ที่พำนัก (Formal)'}
+            area.innerHTML = '';
+
+            const pairPools = [
+                [
+                    { en: 'Pad Thai', th: 'ผัดไทย (ชื่อเฉพาะ)' },
+                    { en: 'River Prawn', th: 'กุ้งแม่น้ำ' },
+                    { en: 'Residence', th: 'ที่พำนัก (Formal)' }
+                ],
+                [
+                    { en: 'Break a leg', th: 'ขอให้โชคดี' },
+                    { en: 'Piece of cake', th: 'ง่ายเหมือนปอกกล้วย' },
+                    { en: 'Give up', th: 'ยอมแพ้' }
+                ],
+                [
+                    { en: 'Papaya Salad', th: 'ส้มตำ' },
+                    { en: 'Glutinous Rice', th: 'ข้าวเหนียว' },
+                    { en: 'Transcreation', th: 'การแปลสร้างสรรค์' }
+                ]
             ];
+            const pairs = pairPools[Math.floor(Math.random() * pairPools.length)];
+
             let cards = [];
             pairs.forEach((p, i) => {
                 cards.push({ id: i, text: p.en });
                 cards.push({ id: i, text: p.th });
             });
-            // Shuffle
             cards.sort(() => Math.random() - 0.5);
 
-            let html = `<div class="instruction">🧠 VOCAB DECODER: จับคู่คำศัพท์ภาษาอังกฤษกับคำแปลให้ครบ!</div><div class="memory-grid">`;
-            cards.forEach((c, idx) => {
-                html += `<div class="mem-card" data-id="${c.id}" data-idx="${idx}" onclick="flipCard(this, '${c.text}')">?</div>`;
+            const inst = document.createElement('div');
+            inst.className = 'instruction';
+            inst.textContent = '🧠 VOCAB DECODER: จับคู่คำศัพท์ภาษาอังกฤษกับคำแปลให้ครบ!';
+            area.appendChild(inst);
+
+            const grid = document.createElement('div');
+            grid.className = 'memory-grid';
+            cards.forEach((c) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'mem-card';
+                cardEl.dataset.id = c.id;
+                cardEl.textContent = '?';
+                cardEl.addEventListener('click', () => flipCard(cardEl, c.text));
+                grid.appendChild(cardEl);
             });
-            html += `</div>`;
-            area.innerHTML = html;
+            area.appendChild(grid);
         }
 
         function flipCard(el, text) {
-            if (el.classList.contains('flipped') || flippedCards.length >= 2) return;
+            if (isGameOver || el.classList.contains('flipped') || el.classList.contains('matched') || flippedCards.length >= 2) return;
             playSound('click');
-            el.classList.add('flipped'); el.innerText = text;
+            el.classList.add('flipped');
+            el.textContent = text;
             flippedCards.push(el);
 
             if (flippedCards.length === 2) {
-                if (flippedCards[0].getAttribute('data-id') === flippedCards[1].getAttribute('data-id')) {
+                if (flippedCards[0].dataset.id === flippedCards[1].dataset.id) {
                     setTimeout(() => {
+                        if (isGameOver) return;
                         playSound('correct');
-                        flippedCards[0].classList.add('matched'); flippedCards[1].classList.add('matched');
-                        flippedCards = []; matchedCount++;
+                        flippedCards[0].classList.add('matched');
+                        flippedCards[1].classList.add('matched');
+                        flippedCards = [];
+                        matchedCount++;
                         if (matchedCount === 3) gameWon();
-                    }, 500);
+                    }, 450);
                 } else {
                     setTimeout(() => {
+                        if (isGameOver) return;
                         playSound('wrong');
-                        flippedCards[0].classList.remove('flipped'); flippedCards[0].innerText = "?";
-                        flippedCards[1].classList.remove('flipped'); flippedCards[1].innerText = "?";
+                        flippedCards[0].classList.remove('flipped');
+                        flippedCards[0].textContent = '?';
+                        flippedCards[1].classList.remove('flipped');
+                        flippedCards[1].textContent = '?';
                         flippedCards = [];
-                    }, 800);
+                    }, 750);
                 }
             }
         }
@@ -204,92 +255,145 @@
         // --- GAME 2: THE ERROR HUNT ---
         function initErrorHunt() {
             const area = document.getElementById('game-area');
+            area.innerHTML = '';
+
             const data = [
-                { s: "I like to eat Shrimp in the river.", q: "นักแปลมือใหม่แปลประโยคนี้ว่า 'ฉันชอบกินกุ้งในแม่น้ำ' จุดใดแปลเพี้ยนที่สุด?", options: ["ฉันชอบกิน", "กุ้งในแม่น้ำ", "ไม่มีข้อผิด"], ans: "กุ้งในแม่น้ำ" },
-                { s: "Hurry up, or you will be late.", q: "แปลว่า 'รีบหน่อย หรือ คุณจะสาย' จุดใดควรแก้ไขให้ลื่นไหล?", options: ["รีบหน่อย", "คุณจะสาย", "หรือ (ควรแก้เป็น มิฉะนั้น)"], ans: "หรือ (ควรแก้เป็น มิฉะนั้น)" }
+                { q: "นักแปลมือใหม่แปลประโยคนี้ว่า 'ฉันชอบกินกุ้งในแม่น้ำ' จุดใดแปลเพี้ยนที่สุด?", options: ["ฉันชอบกิน", "กุ้งในแม่น้ำ", "ไม่มีข้อผิด"], ans: "กุ้งในแม่น้ำ" },
+                { q: "แปลว่า 'รีบหน่อย หรือ คุณจะสาย' จุดใดควรแก้ไขให้ลื่นไหล?", options: ["รีบหน่อย", "คุณจะสาย", "หรือ (ควรแก้เป็น มิฉะนั้น)"], ans: "หรือ (ควรแก้เป็น มิฉะนั้น)" },
+                { q: "แปลประโยค 'She was promoted.' ว่า 'เธอถูกเลื่อนตำแหน่ง' จุดใดควรปรับให้เหมาะกับบริบท?", options: ["เธอ", "ถูก (ควรใช้ ได้รับการ)", "เลื่อนตำแหน่ง"], ans: "ถูก (ควรใช้ ได้รับการ)" },
+                { q: "แปลสำนวน 'It is raining cats and dogs.' ว่า 'ฝนตกเป็นหมาและแมว' ควรแก้เป็น?", options: ["ฝนตกหนักมาก", "ฝนตกพร้อมสัตว์เลี้ยง", "พายุเข้า"], ans: "ฝนตกหนักมาก" }
             ];
             const q = data[Math.floor(Math.random() * data.length)];
 
-            let html = `<div class="instruction">🕵️ THE ERROR HUNT: จับผิดนักแปลฝึกหัด!</div>
-                        <div class="error-sentence">"${q.q}"</div>`;
-            q.options.sort(() => Math.random() - 0.5).forEach(opt => {
-                html += `<button class="choice-btn" onclick="checkError(this, '${opt}', '${q.ans}')">${opt}</button>`;
+            const inst = document.createElement('div');
+            inst.className = 'instruction';
+            inst.textContent = '🕵️ THE ERROR HUNT: จับผิดนักแปลฝึกหัด!';
+            area.appendChild(inst);
+
+            const box = document.createElement('div');
+            box.className = 'error-sentence';
+            box.textContent = `"${q.q}"`;
+            area.appendChild(box);
+
+            [...q.options].sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.textContent = opt;
+                btn.addEventListener('click', () => checkError(btn, opt, q.ans));
+                area.appendChild(btn);
             });
-            area.innerHTML = html;
         }
 
         function checkError(btn, selected, correct) {
-            if(selected === correct) {
+            if (isGameOver) return;
+            if (selected === correct) {
                 playSound('correct');
                 btn.classList.add('correct');
-                setTimeout(gameWon, 1000);
+                document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+                setTimeout(gameWon, 800);
             } else {
                 playSound('wrong');
                 btn.classList.add('wrong');
-                timeLeft -= 10; // บทลงโทษ
-                document.getElementById('timer-display').style.color = '#ff5252';
-                setTimeout(() => btn.classList.remove('wrong'), 800);
+                penalizeTime(10);
+                setTimeout(() => btn.classList.remove('wrong'), 700);
             }
         }
 
         // --- GAME 3: SENTENCE SCRAMBLE ---
-        let currentSentence = [];
+        let currentPicked = []; // เก็บ { id, word } เพื่อไม่ให้คำซ้ำโดนลบพร้อมกัน
         let expectedSentence = [];
 
         function initScramble() {
             const area = document.getElementById('game-area');
+            area.innerHTML = '';
+            currentPicked = [];
+
             const data = [
                 { words: ["This", "is", "the", "house", "where", "I", "grew", "up."] },
-                { words: ["I", "will", "make", "him", "an", "offer", "he", "can't", "refuse."] }
+                { words: ["I", "will", "make", "him", "an", "offer", "he", "can't", "refuse."] },
+                { words: ["The", "car", "was", "stolen", "last", "night."] }
             ];
             expectedSentence = data[Math.floor(Math.random() * data.length)].words;
-            let shuffled = [...expectedSentence].sort(() => Math.random() - 0.5);
+            let shuffled = expectedSentence.map((w, idx) => ({ id: `chip-${idx}`, word: w })).sort(() => Math.random() - 0.5);
 
-            let html = `<div class="instruction">🧩 SENTENCE SCRAMBLE: เรียงประโยคให้ถูกต้อง! (คลิกที่คำศัพท์)</div>
-                        <div class="scramble-drop" id="drop-zone"></div>
-                        <div class="scramble-bank" id="word-bank">`;
-            shuffled.forEach((w, idx) => {
-                html += `<div class="word-chip" id="chip-${idx}" onclick="pickWord('${w}', 'chip-${idx}')">${w}</div>`;
+            const inst = document.createElement('div');
+            inst.className = 'instruction';
+            inst.textContent = '🧩 SENTENCE SCRAMBLE: เรียงประโยคให้ถูกต้อง! (คลิกที่คำศัพท์)';
+            area.appendChild(inst);
+
+            const dropZone = document.createElement('div');
+            dropZone.className = 'scramble-drop';
+            dropZone.id = 'drop-zone';
+            area.appendChild(dropZone);
+
+            const bank = document.createElement('div');
+            bank.className = 'scramble-bank';
+            bank.id = 'word-bank';
+
+            shuffled.forEach(item => {
+                const chip = document.createElement('div');
+                chip.className = 'word-chip';
+                chip.id = item.id;
+                chip.textContent = item.word;
+                chip.addEventListener('click', () => pickWord(item.word, item.id));
+                bank.appendChild(chip);
             });
-            html += `</div><button class="choice-btn" style="margin-top:20px; background:#00ff00; color:#000;" onclick="checkScramble()">VERIFY SENTENCE</button>`;
-            area.innerHTML = html;
+            area.appendChild(bank);
+
+            const verifyBtn = document.createElement('button');
+            verifyBtn.className = 'choice-btn';
+            verifyBtn.style.marginTop = '20px';
+            verifyBtn.style.background = '#00ff00';
+            verifyBtn.style.color = '#000';
+            verifyBtn.textContent = 'VERIFY SENTENCE';
+            verifyBtn.addEventListener('click', checkScramble);
+            area.appendChild(verifyBtn);
         }
 
         function pickWord(word, id) {
+            if (isGameOver) return;
+            const bankChip = document.getElementById(id);
+            if (!bankChip || bankChip.classList.contains('used')) return;
+
             playSound('click');
-            document.getElementById(id).classList.add('used');
-            currentSentence.push(word);
+            bankChip.classList.add('used');
+            currentPicked.push({ id, word });
             
             const drop = document.getElementById('drop-zone');
-            let chip = document.createElement('div');
+            const chip = document.createElement('div');
             chip.className = 'word-chip';
-            chip.innerText = word;
-            chip.onclick = () => { // คืนคำ
+            chip.textContent = word;
+            chip.addEventListener('click', () => {
+                if (isGameOver) return;
                 playSound('click');
-                document.getElementById(id).classList.remove('used');
+                bankChip.classList.remove('used');
                 chip.remove();
-                currentSentence = currentSentence.filter(w => w !== word);
-            };
+                currentPicked = currentPicked.filter(item => item.id !== id);
+            });
             drop.appendChild(chip);
         }
 
         function checkScramble() {
-            if (currentSentence.join(' ') === expectedSentence.join(' ')) {
-                playSound('correct'); gameWon();
+            if (isGameOver) return;
+            const built = currentPicked.map(item => item.word).join(' ');
+            if (built === expectedSentence.join(' ')) {
+                playSound('correct');
+                gameWon();
             } else {
                 playSound('wrong');
-                timeLeft -= 10;
-                document.getElementById('drop-zone').style.borderColor = '#ff5252';
-                setTimeout(() => document.getElementById('drop-zone').style.borderColor = '#00bfff', 800);
+                penalizeTime(10);
+                const drop = document.getElementById('drop-zone');
+                drop.style.borderColor = '#ff5252';
+                setTimeout(() => drop.style.borderColor = '#00bfff', 700);
             }
         }
 
         // ================= REWARD SYSTEM =================
         async function claimReward() {
             const btn = document.getElementById('btn-claim');
-            btn.innerText = "UPLOADING... ⏳"; btn.disabled = true;
+            btn.innerText = "UPLOADING... ⏳";
+            btn.disabled = true;
             try {
-                // ส่งคำสั่งเพิ่ม EXP 50 และ ตั๋ว 1 ใบ (caseNum = 0 คือไม่ใช่ด่านหลัก)
                 const url = `${WEB_APP_URL}?action=updateScore&agentId=${encodeURIComponent(agentData.agentId)}&caseNum=0&expGain=50&score=0&ticketGain=1`;
                 const response = await fetch(url);
                 const result = await response.json();
@@ -301,8 +405,18 @@
                     localStorage.setItem('agentData', JSON.stringify(agentData));
                     playSound('success');
                     window.location.href = 'index.html';
+                } else {
+                    playSound('error');
+                    alert("ERROR: " + (result.message || "ไม่สามารถบันทึกข้อมูลได้"));
+                    btn.innerText = "CLAIM REWARD & RETURN";
+                    btn.disabled = false;
                 }
-            } catch (e) { alert("CONNECTION ERROR"); btn.disabled = false; }
+            } catch (e) {
+                playSound('error');
+                alert("CONNECTION ERROR: ไม่สามารถติดต่อฐานข้อมูลได้");
+                btn.innerText = "CLAIM REWARD & RETURN";
+                btn.disabled = false;
+            }
         }
     </script>
 </body>
