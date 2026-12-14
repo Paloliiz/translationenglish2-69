@@ -72,6 +72,7 @@
         }
 
         let agentData = JSON.parse(localStorage.getItem('agentData'));
+        let isPulling = false;
 
         document.addEventListener("DOMContentLoaded", () => {
             if (!agentData) { window.location.href = 'index.html'; return; }
@@ -91,8 +92,10 @@
         }
 
         async function pullGacha() {
+            if (isPulling) return;
             let currentTickets = parseInt(agentData.tickets) || 0;
             if (currentTickets <= 0) { alert("ACCESS DENIED: ตั๋วหมด!"); return; }
+            isPulling = true;
 
             const vault = document.getElementById('vault-icon');
             const rewardBox = document.getElementById('reward-display');
@@ -101,9 +104,9 @@
             pullBtn.disabled = true; pullBtn.innerText = "DRAWING... ⏳"; playSound('spin');
             
             vault.style.transform = "rotate(20deg) scale(1.1)";
-            setTimeout(() => vault.style.transform = "-rotate(20deg) scale(1.1)", 100);
+            setTimeout(() => vault.style.transform = "rotate(-20deg) scale(1.1)", 100);
             setTimeout(() => vault.style.transform = "rotate(15deg) scale(1.1)", 200);
-            setTimeout(() => vault.style.transform = "-rotate(15deg) scale(1.1)", 300);
+            setTimeout(() => vault.style.transform = "rotate(-15deg) scale(1.1)", 300);
             setTimeout(() => vault.style.transform = "rotate(0deg) scale(1)", 400);
 
             const pool = [
@@ -131,19 +134,18 @@
             ];
 
             const won = pool[Math.floor(Math.random() * pool.length)];
-            if (won.rarity === 'rarity-epic' || won.rarity === 'rarity-legendary') setTimeout(() => playSound('epic'), 400);
-
-            setTimeout(() => { rewardBox.innerHTML = `🎉 ยินดีด้วย! คุณได้รับ:<br><span class="reward-name ${won.rarity}">${won.name}</span><br><span style="font-size:12px; color:#888;">อัปโหลดข้อมูลเข้าศูนย์บัญชาการ...</span>`; }, 400);
+            rewardBox.innerHTML = `<span style="color:#aaa;">กำลังเปิดตู้เซฟและตรวจสอบตั๋ว... ⏳</span>`;
 
             try {
-                const url = `${WEB_APP_URL}?action=updateScore&agentId=${encodeURIComponent(agentData.agentId)}&caseNum=0&expGain=0&score=0&ticketGain=-1&rewardType=${won.type}&rewardAmount=${won.amount}`;
+                const url = `${WEB_APP_URL}?action=updateScore&agentId=${encodeURIComponent(agentData.agentId)}&caseNum=0&expGain=0&score=0&ticketGain=-1&rewardType=${encodeURIComponent(won.type)}&rewardAmount=${encodeURIComponent(won.amount)}`;
                 const response = await fetch(url);
                 const result = await response.json();
 
                 if (result.status === 'success') {
+                    if (won.rarity === 'rarity-epic' || won.rarity === 'rarity-legendary') playSound('epic');
                     agentData.tickets = parseInt(result.newTickets) || 0;
-                    agentData.ownedItems = result.newOwned; 
-                    
+                    agentData.ownedItems = result.newOwned;
+
                     if (won.type === 'skin') agentData.avatarId = won.amount;
                     if (won.type === 'frame') agentData.frameId = won.amount;
                     if (won.type === 'hint') agentData.itemHint = parseInt(agentData.itemHint || 0) + won.amount;
@@ -153,12 +155,16 @@
                     localStorage.setItem('agentData', JSON.stringify(agentData));
                     rewardBox.innerHTML = `🎉 ยินดีด้วย! คุณได้รับ:<br><span class="reward-name ${won.rarity}">${won.name}</span><br><span style="font-size:12px; color:#00aa00;">บันทึกข้อมูลสำเร็จ</span>`;
                 } else {
-                    alert("ERROR: " + result.message);
+                    alert("ERROR: " + (result.message || "ไม่สามารถสุ่มกาชาได้"));
                     rewardBox.innerHTML = "กดตู้กาชา หรือปุ่มด้านล่างเพื่อเสี่ยงโชค!";
                 }
             } catch (error) {
-                alert("CONNECTION ERROR");
-            } finally { updateTicketUI(); }
+                alert("CONNECTION ERROR: ไม่สามารถติดต่อฐานข้อมูลได้");
+                rewardBox.innerHTML = "กดตู้กาชา หรือปุ่มด้านล่างเพื่อเสี่ยงโชค!";
+            } finally {
+                isPulling = false;
+                updateTicketUI();
+            }
         }
 
         function goDashboard() { window.location.href = 'index.html'; }
