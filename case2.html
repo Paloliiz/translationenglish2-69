@@ -23,15 +23,25 @@
         .btn-abort { background: #222; color: #ff5252; border: 1px solid #ff5252; padding: 8px 15px; cursor: pointer; font-family: inherit; transition: 0.2s; }
         .btn-abort:hover { background: #ff5252; color: #000; box-shadow: 0 0 10px rgba(255,82,82,0.6); }
         
-        .progress-container { width: 100%; background: #050505; height: 12px; margin-bottom: 25px; border-radius: 2px; border: 1px solid #333; }
+        /* Progress & Timer */
+        .status-panel { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .progress-container { width: 60%; background: #050505; height: 12px; border-radius: 2px; border: 1px solid #333; }
         .progress-bar { height: 100%; background: #00ff00; width: 0%; transition: 0.3s; box-shadow: 0 0 10px rgba(0,255,0,0.6); }
         
-        .mission-title { color: #ffeb3b; font-size: 16px; margin-bottom: 10px; border-left: 4px solid #ffeb3b; padding-left: 10px; text-shadow: 0 0 5px rgba(255,235,59,0.5); }
+        .timer-container { width: 35%; text-align: right; font-size: 18px; font-weight: bold; color: #00bfff; text-shadow: 0 0 8px rgba(0,191,255,0.6); }
+        .timer-bar-bg { width: 100%; background: #222; height: 6px; margin-top: 5px; border-radius: 2px; overflow: hidden; }
+        .timer-bar { height: 100%; background: #00bfff; width: 100%; transition: width 1s linear, background-color 0.3s; }
+        
+        .btn-item { background: #ffb300; color: #000; border: 1px solid #ffe57f; padding: 5px 10px; font-size: 12px; font-family: inherit; font-weight: bold; cursor: pointer; margin-top: 5px; border-radius: 3px; display: none; }
+        .btn-item:hover { background: #ffd54f; }
+
+        .mission-title { color: #ffeb3b; font-size: 16px; margin-bottom: 10px; border-left: 4px solid #ffeb3b; padding-left: 10px; text-shadow: 0 0 5px rgba(255,235,59,0.5); margin-top: 15px; }
         .instruction { color: #aaa; font-size: 14px; margin-bottom: 20px; font-family: 'Arial', sans-serif; line-height: 1.5; }
 
         .case-file { background: #0a0a0a; border: 1px solid #444; padding: 20px; font-family: 'Arial', sans-serif; font-size: 18px; line-height: 2; margin-bottom: 20px; color: #fff; box-shadow: inset 0 0 15px rgba(0,0,0,0.8); }
         .drop-zone { display: inline-block; min-width: 90px; height: 30px; padding: 0 10px; background: #000; border: 2px dashed #00ff00; text-align: center; vertical-align: middle; font-weight: bold; color: #ffeb3b; cursor: pointer; border-radius: 4px; transition: 0.2s; }
         .drop-zone.filled { border-style: solid; background: rgba(0,255,0,0.1); box-shadow: 0 0 10px rgba(0,255,0,0.3); }
+        .drop-zone.active { border-color: #ffeb3b; background: rgba(255,235,59,0.15); box-shadow: 0 0 10px rgba(255,235,59,0.5); }
         
         .word-bank { display: flex; flex-wrap: wrap; gap: 10px; background: #050505; padding: 15px; border: 1px solid #333; margin-bottom: 20px; }
         .word-piece { background: #111; color: #00ff00; border: 1px solid #00ff00; padding: 10px 20px; font-weight: bold; cursor: pointer; font-family: 'Arial', sans-serif; font-size: 16px; border-radius: 4px; transition: 0.2s; }
@@ -60,14 +70,21 @@
             <button class="btn-abort" onclick="playSound('click'); window.location.href='index.html'">◀ ABORT</button>
         </header>
 
-        <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+        <div class="status-panel">
+            <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+            <div class="timer-container">
+                <div id="timer-text">TIME: 30s</div>
+                <div class="timer-bar-bg"><div class="timer-bar" id="timer-bar"></div></div>
+                <button id="btn-use-time" class="btn-item" onclick="useTimeItem()">⏳ ใช้ 1 นาฬิกาทราย (+15s)</button>
+            </div>
+        </div>
 
         <div id="mission-view">
             <div id="mission-title" class="mission-title"></div>
             <div id="mission-instruction" class="instruction"></div>
             <div id="mission-content"></div>
             <div id="word-bank" class="word-bank" style="display:none;"></div>
-            <button id="btn-action" class="btn-action" style="display:none;"></button>
+            <button id="btn-action" class="btn-action" style="display:none;" onclick="checkFill()">VERIFY EVIDENCE</button>
             <div id="mission-msg" style="text-align:center; margin-top:15px; font-weight:bold; min-height:20px; font-size:18px;"></div>
         </div>
 
@@ -83,7 +100,6 @@
         // ================= ⚠️ ใส่ Web App URL ที่นี่ =================
         const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby4Ji-VVWI2IOzYvTcdwltergbdWGfxru32TjoPCMQxc_EZeiTGT_9XAVcAVrjhXj_wpQ/exec';
 
-        // ================= ระบบเสียง FX =================
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playSound(type) {
             if (!audioCtx) return;
@@ -101,7 +117,11 @@
                 osc.type = 'sine'; osc.frequency.setValueAtTime(600, now); osc.frequency.setValueAtTime(800, now + 0.1);
                 gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
                 osc.start(now); osc.stop(now + 0.3);
-            } else if (type === 'wrong') {
+            } else if (type === 'success') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.08); osc.frequency.setValueAtTime(783.99, now + 0.16);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+            } else if (type === 'wrong' || type === 'error') {
                 osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now); osc.frequency.setValueAtTime(100, now + 0.1);
                 gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
                 osc.start(now); osc.stop(now + 0.2);
@@ -109,10 +129,14 @@
                 osc.type = 'triangle'; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(554, now + 0.1); osc.frequency.setValueAtTime(659, now + 0.2); osc.frequency.setValueAtTime(880, now + 0.3);
                 gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
                 osc.start(now); osc.stop(now + 0.8);
+            } else if (type === 'tick') {
+                osc.type = 'square'; osc.frequency.setValueAtTime(800, now);
+                gain.gain.setValueAtTime(0.02, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                osc.start(now); osc.stop(now + 0.05);
             }
         }
 
-        // ================= ฐานข้อมูลด่าน Case 2 =================
+        // ================= ฐานข้อมูลด่าน Case 2 (10 ข้อ) =================
         const missions = [
             { type: 'choice', title: 'ดักจับหุ่นยนต์แปลภาษา 1', instruction: 'ประโยคต้นฉบับ: <b>"The man who stole my car was caught."</b><br>เลือกคำแปลที่ถูกต้องเป็นธรรมชาติที่สุด (ห้ามแปลว่า ผู้ซึ่ง)', choices: [{ text: 'A. ผู้ชายผู้ซึ่งขโมยรถของฉันถูกจับแล้ว', correct: false }, { text: 'B. ผู้ชายที่ขโมยรถของฉันถูกจับแล้ว', correct: true }, { text: 'C. ชายอันซึ่งขโมยรถยนต์โดนจับกุม', correct: false }] },
             { type: 'choice', title: 'ดักจับหุ่นยนต์แปลภาษา 2', instruction: 'ประโยคต้นฉบับ: <b>"This is the house where I grew up."</b><br>วิธีการแปล Where ในภาษาไทยที่ลื่นไหลที่สุดคืออะไร?', choices: [{ text: 'A. นี่คือบ้านซึ่งเป็นสถานที่ที่ฉันเติบโตขึ้นมา', correct: false }, { text: 'B. นี่คือบ้านที่ฉันเติบโตมา', correct: true }, { text: 'C. นี่คือบ้านที่ซึ่งฉันโตขึ้น', correct: false }] },
@@ -128,18 +152,105 @@
 
         let currentIndex = 0;
         let activeSlot = null;
+        let timerInterval;
+        let timeLeft = 30;
+        let agentData = JSON.parse(localStorage.getItem('agentData'));
+        let isChecking = false;
 
         document.addEventListener("DOMContentLoaded", () => {
-            const agentData = JSON.parse(localStorage.getItem('agentData'));
             if (!agentData) { window.location.href = 'index.html'; return; }
-            if (parseInt(agentData.currentCase) < 2) { alert("ACCESS DENIED"); window.location.href = 'index.html'; return; }
+            if (parseInt(agentData.currentCase) < 2) { alert("ACCESS DENIED!"); window.location.href = 'index.html'; return; }
             if (parseInt(agentData.currentCase) > 2) { alert("ALREADY CLEARED!"); window.location.href = 'index.html'; return; }
             loadMission(currentIndex);
         });
 
+        // ================= ระบบจับเวลา =================
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 30;
+            updateTimerUI();
+            
+            const btnTime = document.getElementById('btn-use-time');
+            if (parseInt(agentData.itemTime) > 0) {
+                btnTime.innerText = `⏳ ใช้ 1 นาฬิกาทราย (+15s) [เหลือ ${agentData.itemTime}]`;
+                btnTime.style.display = 'inline-block';
+            } else {
+                btnTime.style.display = 'none';
+            }
+
+            timerInterval = setInterval(() => {
+                if(isChecking) return;
+                
+                timeLeft--;
+                updateTimerUI();
+                
+                if (timeLeft <= 5 && timeLeft > 0) playSound('tick');
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const timeText = document.getElementById('timer-text');
+            const timeBar = document.getElementById('timer-bar');
+            timeText.innerText = `TIME: ${timeLeft}s`;
+            
+            let percentage = (timeLeft / 30) * 100;
+            if(percentage > 100) percentage = 100;
+            timeBar.style.width = `${percentage}%`;
+
+            if (timeLeft <= 10) {
+                timeText.style.color = '#ff5252';
+                timeBar.style.backgroundColor = '#ff5252';
+            } else {
+                timeText.style.color = '#00bfff';
+                timeBar.style.backgroundColor = '#00bfff';
+            }
+        }
+
+        function useTimeItem() {
+            if (parseInt(agentData.itemTime) > 0 && !isChecking) {
+                playSound('success');
+                agentData.itemTime = parseInt(agentData.itemTime) - 1;
+                localStorage.setItem('agentData', JSON.stringify(agentData)); 
+                
+                timeLeft += 15;
+                updateTimerUI();
+                
+                const btnTime = document.getElementById('btn-use-time');
+                if (parseInt(agentData.itemTime) <= 0) {
+                    btnTime.style.display = 'none';
+                } else {
+                    btnTime.innerText = `⏳ ใช้ 1 นาฬิกาทราย (+15s) [เหลือ ${agentData.itemTime}]`;
+                }
+                
+                fetch(`${WEB_APP_URL}?action=updateScore&agentId=${encodeURIComponent(agentData.agentId)}&caseNum=0&rewardType=time&rewardAmount=-1`).catch(e=>{});
+            }
+        }
+
+        function handleTimeOut() {
+            isChecking = true;
+            playSound('wrong');
+            document.querySelectorAll('.choice-btn, .drop-zone, .word-piece, .btn-action').forEach(b => b.style.pointerEvents = 'none');
+            const msg = document.getElementById('mission-msg');
+            msg.innerText = 'TIME OUT! หมดเวลา! ข้ามข้อถัดไป'; msg.style.color = '#ff5252';
+            
+            setTimeout(() => { 
+                currentIndex++; 
+                loadMission(currentIndex); 
+            }, 2000);
+        }
+
+        // ================= ระบบด่าน =================
         function loadMission(index) {
+            isChecking = false;
             if (index >= missions.length) {
+                clearInterval(timerInterval);
                 document.getElementById('mission-view').style.display = 'none';
+                document.querySelector('.status-panel').style.display = 'none';
                 document.getElementById('result-view').style.display = 'block';
                 playSound('clear');
                 return;
@@ -163,13 +274,19 @@
                 m.choices.forEach(w => bankDiv.innerHTML += `<div class="word-piece" onclick="playSound(\'click\'); fillSlot(this)">${w}</div>`);
                 bankDiv.style.display = 'flex';
                 btn.innerText = 'VERIFY EVIDENCE'; btn.style.display = 'block'; btn.disabled = false;
-                btn.onclick = () => { playSound('click'); checkFill(); };
+                
+                btn.onclick = function() {
+                    if(!isChecking) checkFill();
+                };
             } else if (m.type === 'choice') {
                 m.choices.forEach(c => contentDiv.innerHTML += `<button class="choice-btn" onclick="checkChoice(this, ${c.correct})">${c.text}</button>`);
             }
+
+            startTimer(); 
         }
 
         function selectSlot(slot) {
+            if(isChecking) return;
             document.querySelectorAll('.drop-zone').forEach(el => el.classList.remove('active'));
             if (slot.classList.contains('filled')) {
                 const word = slot.innerText;
@@ -180,33 +297,82 @@
         }
 
         function fillSlot(piece) {
-            if (!activeSlot || piece.classList.contains('used')) return;
+            if (piece.classList.contains('used') || isChecking) return;
+            if (!activeSlot) {
+                activeSlot = document.querySelector('.drop-zone:not(.filled)');
+            }
+            if (!activeSlot) return;
             activeSlot.innerText = piece.innerText; activeSlot.classList.add('filled', 'used');
             activeSlot.classList.remove('active'); piece.classList.add('used'); activeSlot = null;
         }
 
         function checkFill() {
+            isChecking = true;
+            playSound('click');
+            
             const slots = document.querySelectorAll('.drop-zone');
             let correct = 0;
+            
+            let allFilled = true;
             slots.forEach(slot => {
-                if (slot.innerText.trim() === slot.getAttribute('data-expected')) { slot.style.borderColor = '#00ff00'; correct++; }
-                else { slot.style.borderColor = '#ff5252'; }
+                if(!slot.classList.contains('filled')) allFilled = false;
             });
+            
             const msg = document.getElementById('mission-msg');
             const btn = document.getElementById('btn-action');
+            
+            if(!allFilled) {
+                msg.innerText = 'WARNING: เติมคำตอบให้ครบก่อน!'; msg.style.color = '#ffb300';
+                isChecking = false;
+                return;
+            }
+
+            slots.forEach(slot => {
+                if (slot.innerText.trim() === slot.getAttribute('data-expected')) { 
+                    slot.style.borderColor = '#00ff00'; correct++; 
+                } else { 
+                    slot.style.borderColor = '#ff5252'; 
+                }
+            });
+            
             if (correct === slots.length) {
+                clearInterval(timerInterval);
                 playSound('correct');
                 msg.innerText = 'ACCESS GRANTED!'; msg.style.color = '#00ff00';
-                btn.innerText = 'PROCEED'; btn.onclick = () => { playSound('click'); currentIndex++; loadMission(currentIndex); };
+                btn.innerText = 'PROCEED (ไปข้อถัดไป)';
+                document.querySelectorAll('.word-piece, .drop-zone').forEach(el => el.style.pointerEvents = 'none');
+                
+                btn.onclick = () => { playSound('click'); currentIndex++; loadMission(currentIndex); };
             } else { 
                 playSound('wrong');
-                msg.innerText = 'ERROR: ไม่ถูกต้อง'; msg.style.color = '#ff5252'; 
+                msg.innerText = 'ERROR: ไม่ถูกต้อง (-5 วินาที)'; msg.style.color = '#ff5252'; 
+                timeLeft -= 5;
+                if(timeLeft < 0) timeLeft = 0;
+                updateTimerUI();
+                
+                setTimeout(() => {
+                    msg.innerText = '';
+                    slots.forEach(slot => {
+                        slot.style.borderColor = '#00ff00';
+                        const word = slot.innerText;
+                        document.querySelectorAll('.word-piece').forEach(p => { if (p.innerText === word && p.classList.contains('used')) p.classList.remove('used'); });
+                        slot.innerText = ''; slot.classList.remove('filled');
+                    });
+                    isChecking = false;
+                    
+                    if(timeLeft <= 0) handleTimeOut();
+                }, 1000);
             }
         }
 
         function checkChoice(btn, isCorrect) {
+            if(isChecking) return;
+            isChecking = true;
+            clearInterval(timerInterval); 
+            
             document.querySelectorAll('.choice-btn').forEach(b => b.style.pointerEvents = 'none');
             const msg = document.getElementById('mission-msg');
+            
             if (isCorrect) {
                 playSound('correct');
                 btn.classList.add('correct'); msg.innerText = 'CORRECT!'; msg.style.color = '#00ff00';
@@ -214,22 +380,23 @@
             } else {
                 playSound('wrong');
                 btn.classList.add('wrong'); msg.innerText = 'ERROR!'; msg.style.color = '#ff5252';
-                setTimeout(() => { document.querySelectorAll('.choice-btn').forEach(b => b.style.pointerEvents = 'auto'); btn.classList.remove('wrong'); msg.innerText = ''; }, 1000);
+                setTimeout(() => { 
+                    currentIndex++; 
+                    loadMission(currentIndex); 
+                }, 1500);
             }
         }
 
         async function saveAndReturn() {
-            const agentData = JSON.parse(localStorage.getItem('agentData'));
             const btn = document.getElementById('btn-save');
             btn.innerText = "UPLOADING... ⏳"; btn.disabled = true;
             try {
-                // ผ่านด่าน 2 ได้ 150 EXP, 10 คะแนน, ตั๋ว 1 ใบ
-                const url = `${WEB_APP_URL}?action=updateScore&agentId=${encodeURIComponent(agentData.agentId)}&caseNum=2&expGain=150&score=10&ticketGain=1`;
+                // บันทึก Case 2 (4 คะแนน ตามโครงสร้าง 6 ด่าน = 24 คะแนน)
+                const url = `${WEB_APP_URL}?action=updateScore&agentId=${encodeURIComponent(agentData.agentId)}&caseNum=2&expGain=150&score=4&ticketGain=1`;
                 const response = await fetch(url);
                 const result = await response.json();
 
                 if (result.status === 'success') {
-                    // ซิงค์ข้อมูลกับเซิร์ฟเวอร์
                     agentData.exp = parseInt(result.newExp);
                     agentData.rank = result.newRank;
                     agentData.tickets = parseInt(result.newTickets);
