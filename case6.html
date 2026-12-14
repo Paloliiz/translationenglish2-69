@@ -41,6 +41,7 @@
         .case-file { background: #0a0a0a; border: 1px solid #444; padding: 20px; font-family: 'Arial', sans-serif; font-size: 18px; line-height: 2; margin-bottom: 20px; color: #fff; box-shadow: inset 0 0 15px rgba(0,0,0,0.8); }
         .drop-zone { display: inline-block; min-width: 90px; height: 30px; padding: 0 10px; background: #000; border: 2px dashed #00ff00; text-align: center; vertical-align: middle; font-weight: bold; color: #ffeb3b; cursor: pointer; border-radius: 4px; transition: 0.2s; }
         .drop-zone.filled { border-style: solid; background: rgba(0,255,0,0.1); box-shadow: 0 0 10px rgba(0,255,0,0.3); }
+        .drop-zone.active { border-color: #ffeb3b; background: rgba(255,235,59,0.15); box-shadow: 0 0 10px rgba(255,235,59,0.5); }
         
         .word-bank { display: flex; flex-wrap: wrap; gap: 10px; background: #050505; padding: 15px; border: 1px solid #333; margin-bottom: 20px; }
         .word-piece { background: #111; color: #00ff00; border: 1px solid #00ff00; padding: 10px 20px; font-weight: bold; cursor: pointer; font-family: 'Arial', sans-serif; font-size: 16px; border-radius: 4px; transition: 0.2s; }
@@ -116,7 +117,11 @@
                 osc.type = 'sine'; osc.frequency.setValueAtTime(600, now); osc.frequency.setValueAtTime(800, now + 0.1);
                 gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
                 osc.start(now); osc.stop(now + 0.3);
-            } else if (type === 'wrong') {
+            } else if (type === 'success') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.08); osc.frequency.setValueAtTime(783.99, now + 0.16);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+            } else if (type === 'wrong' || type === 'error') {
                 osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now); osc.frequency.setValueAtTime(100, now + 0.1);
                 gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
                 osc.start(now); osc.stop(now + 0.2);
@@ -141,7 +146,7 @@
             { type: 'choice', title: 'Transcreation คืออะไร', instruction: 'คำว่า "Transcreation" หมายถึงอะไร?', choices: [{ text: 'A. การแปลสร้างสรรค์ (Translation + Creation)', correct: true }, { text: 'B. การแปลด้วยเครื่องจักร', correct: false }, { text: 'C. การแปลเอกสารราชการ', correct: false }] },
             { type: 'fill', title: 'ค้นหาจังหวะที่เหมาะสม', instruction: 'เติมคำที่ขาดหายไป', sentence: 'ถ้าตัวละครพูดเร็วมาก นักแปลควร {slot:สรุป} ใจความ', choices: ['สรุป', 'แปลทุกพยางค์', 'ตัดทิ้ง'] },
             { type: 'choice', title: 'แปลบริบทอารมณ์', instruction: 'ประโยค "Watch out!" ในหนังแอคชั่น แปลว่า?', choices: [{ text: 'A. ระวัง!', correct: true }, { text: 'B. ดูข้างนอกสิ', correct: false }, { text: 'C. ดูออกไหม', correct: false }] },
-            { type: 'fill', title: 'เติมเต็มอรรถรส', instruction: 'ถ้าแปลผิดบริบท คนดูจะไม่เข้าใจ {slot:มุก} และเสียอรรถรส', sentence: 'ถ้าแปลผิดบริบท คนดูจะไม่เข้าใจ {slot:มุก} และเสียอรรถรส', choices: ['มุก', 'ไวยากรณ์', 'ตัวละคร'] },
+            { type: 'fill', title: 'เติมเต็มอรรถรส', instruction: 'เติมคำแปลที่ถูกต้องให้สมบูรณ์', sentence: 'ถ้าแปลผิดบริบท คนดูจะไม่เข้าใจ {slot:มุก} และเสียอรรถรส', choices: ['มุก', 'ไวยากรณ์', 'ตัวละคร'] },
             { type: 'choice', title: 'บททดสอบสุดท้าย Unit 6', instruction: 'หัวใจสำคัญของการแปลสื่อ (Media Translation) คืออะไร?', choices: [{ text: 'A. แปลให้ถูกต้อง 100%', correct: false }, { text: 'B. แปลเพื่อคนดู (Audience-Centered)', correct: true }, { text: 'C. แปลให้เร็วที่สุด', correct: false }] }
         ];
 
@@ -167,6 +172,7 @@
             
             const btnTime = document.getElementById('btn-use-time');
             if (parseInt(agentData.itemTime) > 0) {
+                btnTime.innerText = `⏳ ใช้ 1 นาฬิกาทราย (+15s) [เหลือ ${agentData.itemTime}]`;
                 btnTime.style.display = 'inline-block';
             } else {
                 btnTime.style.display = 'none';
@@ -214,8 +220,11 @@
                 timeLeft += 15;
                 updateTimerUI();
                 
+                const btnTime = document.getElementById('btn-use-time');
                 if (parseInt(agentData.itemTime) <= 0) {
-                    document.getElementById('btn-use-time').style.display = 'none';
+                    btnTime.style.display = 'none';
+                } else {
+                    btnTime.innerText = `⏳ ใช้ 1 นาฬิกาทราย (+15s) [เหลือ ${agentData.itemTime}]`;
                 }
                 
                 fetch(`${WEB_APP_URL}?action=updateScore&agentId=${encodeURIComponent(agentData.agentId)}&caseNum=0&rewardType=time&rewardAmount=-1`).catch(e=>{});
@@ -288,7 +297,11 @@
         }
 
         function fillSlot(piece) {
-            if (!activeSlot || piece.classList.contains('used') || isChecking) return;
+            if (piece.classList.contains('used') || isChecking) return;
+            if (!activeSlot) {
+                activeSlot = document.querySelector('.drop-zone:not(.filled)');
+            }
+            if (!activeSlot) return;
             activeSlot.innerText = piece.innerText; activeSlot.classList.add('filled', 'used');
             activeSlot.classList.remove('active'); piece.classList.add('used'); activeSlot = null;
         }
