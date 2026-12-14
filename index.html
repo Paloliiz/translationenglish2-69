@@ -133,7 +133,7 @@
             </div>
             <div class="input-group">
                 <label>PASSCODE</label>
-                <input type="password" id="passcode" placeholder="ชื่อจริงภาษาไทย">
+                <input type="password" id="passcode" placeholder="ชื่อจริงภาษาไทย" onkeydown="if(event.key==='Enter' && !document.getElementById('loginBtn').disabled){ playSound('click'); verifyAgent(); }">
                 <span class="toggle-password" id="toggleBtn" onclick="togglePassword(); playSound('click');">[SHOW]</span>
             </div>
             <button id="loginBtn" class="btn-main" onclick="playSound('click'); verifyAgent();" disabled>INITIALIZING...</button>
@@ -394,7 +394,7 @@
             if (data.frameId && data.frameId.trim() !== "") {
                 const frameName = data.frameId.trim();
                 avatarBox.innerHTML += `<img src="avatars/${frameName}" style="position: absolute; width:120%; height:120%; object-fit:contain; z-index: 2; pointer-events: none;">`;
-                if (frameName.toLowerCase().match(/elite|gold|cyber|platinum/)) {
+                if (frameName.toLowerCase().match(/elite|gold|cyber|platinum|ultimate/)) {
                     avatarBox.classList.add('premium');
                 } else {
                     avatarBox.classList.remove('premium');
