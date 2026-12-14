@@ -62,7 +62,7 @@
         }
 
         let agentData = JSON.parse(localStorage.getItem('agentData'));
-        if (!agentData) window.location.href = 'index.html';
+        let isEquipping = false;
 
         // ของทุกชิ้นในเกม
         const allSkins = [
@@ -114,11 +114,13 @@
         }
 
         async function equipItem(type, itemId) {
+            if (isEquipping) return;
+            isEquipping = true;
             document.getElementById('msg-box').innerText = 'EQUIPPING... ⏳';
             document.getElementById('msg-box').style.color = '#ffeb3b';
             
             try {
-                const url = `${WEB_APP_URL}?action=equip&agentId=${encodeURIComponent(agentData.agentId)}&equipType=${type}&itemName=${itemId}`;
+                const url = `${WEB_APP_URL}?action=equip&agentId=${encodeURIComponent(agentData.agentId)}&equipType=${type}&itemName=${encodeURIComponent(itemId)}`;
                 const response = await fetch(url);
                 const result = await response.json();
                 
@@ -130,7 +132,11 @@
                     
                     document.getElementById('msg-box').innerText = 'SUCCESS! ใส่ชุดเรียบร้อย';
                     document.getElementById('msg-box').style.color = '#00ff00';
-                    renderWardrobe();
+                    if (!agentData) {
+            window.location.href = 'index.html';
+        } else {
+            renderWardrobe();
+        }
                 } else {
                     document.getElementById('msg-box').innerText = 'ERROR: ไม่สามารถบันทึกได้';
                     document.getElementById('msg-box').style.color = '#ff5252';
@@ -138,10 +144,16 @@
             } catch(e) { 
                 document.getElementById('msg-box').innerText = 'ERROR: เชื่อมต่อล้มเหลว'; 
                 document.getElementById('msg-box').style.color = '#ff5252';
+            } finally {
+                isEquipping = false;
             }
         }
 
-        renderWardrobe();
+        if (!agentData) {
+            window.location.href = 'index.html';
+        } else {
+            renderWardrobe();
+        }
     </script>
 </body>
 </html>
