@@ -25,15 +25,24 @@
         
         /* Progress & Timer */
         .status-panel { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .progress-container { width: 60%; background: #050505; height: 12px; border-radius: 2px; border: 1px solid #333; }
+        .progress-container { width: 48%; background: #050505; height: 12px; border-radius: 2px; border: 1px solid #333; }
         .progress-bar { height: 100%; background: #00ff00; width: 0%; transition: 0.3s; box-shadow: 0 0 10px rgba(0,255,0,0.6); }
         
-        .timer-container { width: 35%; text-align: right; font-size: 18px; font-weight: bold; color: #00bfff; text-shadow: 0 0 8px rgba(0,191,255,0.6); }
+        .timer-container { width: 49%; text-align: right; font-size: 18px; font-weight: bold; color: #00bfff; text-shadow: 0 0 8px rgba(0,191,255,0.6); }
         .timer-bar-bg { width: 100%; background: #222; height: 6px; margin-top: 5px; border-radius: 2px; overflow: hidden; }
         .timer-bar { height: 100%; background: #00bfff; width: 100%; transition: width 1s linear, background-color 0.3s; }
         
-        .btn-item { background: #ffb300; color: #000; border: 1px solid #ffe57f; padding: 5px 10px; font-size: 12px; font-family: inherit; font-weight: bold; cursor: pointer; margin-top: 5px; border-radius: 3px; display: none; }
-        .btn-item:hover { background: #ffd54f; }
+        .item-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+        .btn-item { background: #ffb300; color: #000; border: 1px solid #ffe57f; padding: 5px 10px; font-size: 11px; font-family: inherit; font-weight: bold; cursor: pointer; border-radius: 3px; display: none; transition: 0.2s; }
+        .btn-item:hover:not(:disabled) { background: #ffd54f; transform: translateY(-1px); }
+        .btn-item:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-item.hint-btn { background: #00bfff; border-color: #80dfff; }
+        .btn-item.file-btn { background: #b15bfa; color: #fff; border-color: #d7a8ff; }
+        .choice-btn.eliminated { opacity: 0.25; text-decoration: line-through; pointer-events: none; border-color: #444; color: #666; }
+        .choice-btn.file-hint { border: 2px dashed #ffeb3b; box-shadow: 0 0 12px rgba(255,235,59,0.5); }
+        .word-piece.eliminated { opacity: 0.2; text-decoration: line-through; pointer-events: none; border-color: #444; color: #666; }
+        .word-piece.file-hint { border: 2px solid #ffeb3b; box-shadow: 0 0 12px rgba(255,235,59,0.6); color: #ffeb3b; }
+        .clue-banner { display: none; background: rgba(177,91,250,0.15); border: 1px dashed #b15bfa; color: #e9d5ff; padding: 10px 14px; border-radius: 4px; margin-bottom: 15px; font-family: 'Arial', sans-serif; font-size: 14px; }
 
         .mission-title { color: #ffeb3b; font-size: 16px; margin-bottom: 10px; border-left: 4px solid #ffeb3b; padding-left: 10px; text-shadow: 0 0 5px rgba(255,235,59,0.5); margin-top: 15px; }
         .instruction { color: #aaa; font-size: 14px; margin-bottom: 20px; font-family: 'Arial', sans-serif; line-height: 1.5; }
@@ -75,13 +84,18 @@
             <div class="timer-container">
                 <div id="timer-text">TIME: 30s</div>
                 <div class="timer-bar-bg"><div class="timer-bar" id="timer-bar"></div></div>
-                <button id="btn-use-time" class="btn-item" onclick="useTimeItem()">⏳ ใช้ 1 นาฬิกาทราย (+15s)</button>
+                <div class="item-bar">
+                    <button id="btn-use-time" class="btn-item" onclick="useTimeItem()">⏳ +15s</button>
+                    <button id="btn-use-hint" class="btn-item hint-btn" onclick="useHintItem()">🔍 ตัดตัวเลือก</button>
+                    <button id="btn-use-file" class="btn-item file-btn" onclick="useFileItem()">📁 แฟ้มลับ</button>
+                </div>
             </div>
         </div>
 
         <div id="mission-view">
             <div id="mission-title" class="mission-title"></div>
             <div id="mission-instruction" class="instruction"></div>
+            <div id="clue-banner" class="clue-banner"></div>
             <div id="mission-content"></div>
             <div id="word-bank" class="word-bank" style="display:none;"></div>
             <button id="btn-action" class="btn-action" style="display:none;" onclick="checkFill()">VERIFY EVIDENCE</button>
@@ -168,19 +182,117 @@
             loadMission(currentIndex);
         });
 
+                let usedHintThisQ = false;
+        let usedFileThisQ = false;
+
+        function refreshItemButtons() {
+            const m = missions[currentIndex];
+            const btnTime = document.getElementById('btn-use-time');
+            const btnHint = document.getElementById('btn-use-hint');
+            const btnFile = document.getElementById('btn-use-file');
+            const tCount = parseInt(agentData.itemTime) || 0;
+            const hCount = parseInt(agentData.itemHint) || 0;
+            const fCount = parseInt(agentData.itemFile) || 0;
+
+            if (tCount > 0) {
+                btnTime.innerText = `⏳ +15s [${tCount}]`;
+                btnTime.style.display = 'inline-block';
+                btnTime.disabled = false;
+            } else { btnTime.style.display = 'none'; }
+
+            if (hCount > 0 && m) {
+                btnHint.innerText = `🔍 ตัดชอยส์ [${hCount}]`;
+                btnHint.style.display = 'inline-block';
+                btnHint.disabled = usedHintThisQ;
+            } else { btnHint.style.display = 'none'; }
+
+            if (fCount > 0 && m) {
+                btnFile.innerText = `📁 แฟ้มลับ [${fCount}]`;
+                btnFile.style.display = 'inline-block';
+                btnFile.disabled = usedFileThisQ;
+            } else { btnFile.style.display = 'none'; }
+        }
+
+        function useHintItem() {
+            const hCount = parseInt(agentData.itemHint) || 0;
+            if (hCount <= 0 || isChecking || usedHintThisQ) return;
+            const m = missions[currentIndex];
+            let eliminated = false;
+
+            if (m.type === 'choice') {
+                const wrongBtns = Array.from(document.querySelectorAll('.choice-btn'))
+                    .filter(b => b.dataset.correct === 'false' && !b.classList.contains('eliminated'));
+                if (wrongBtns.length > 0) {
+                    const pick = wrongBtns[Math.floor(Math.random() * wrongBtns.length)];
+                    pick.classList.add('eliminated');
+                    eliminated = true;
+                }
+            } else if (m.type === 'fill') {
+                const expectedWords = Array.from(document.querySelectorAll('.drop-zone')).map(s => s.getAttribute('data-expected'));
+                const wrongChips = Array.from(document.querySelectorAll('.word-piece'))
+                    .filter(p => !expectedWords.includes(p.innerText.trim()) && !p.classList.contains('eliminated') && !p.classList.contains('used'));
+                if (wrongChips.length > 0) {
+                    const pick = wrongChips[Math.floor(Math.random() * wrongChips.length)];
+                    pick.classList.add('eliminated');
+                    eliminated = true;
+                }
+            }
+
+            if (eliminated) {
+                playSound('success');
+                usedHintThisQ = true;
+                agentData.itemHint = hCount - 1;
+                localStorage.setItem('agentData', JSON.stringify(agentData));
+                refreshItemButtons();
+                fetch(`${WEB_APP_URL}?action=updateScore&agentId=${encodeURIComponent(agentData.agentId)}&caseNum=0&rewardType=hint&rewardAmount=-1`).catch(e=>{});
+            }
+        }
+
+        function useFileItem() {
+            const fCount = parseInt(agentData.itemFile) || 0;
+            if (fCount <= 0 || isChecking || usedFileThisQ) return;
+            const m = missions[currentIndex];
+            const clue = document.getElementById('clue-banner');
+            let revealed = false;
+
+            if (m.type === 'choice') {
+                const rightBtn = document.querySelector('.choice-btn[data-correct="true"]');
+                if (rightBtn) {
+                    rightBtn.classList.add('file-hint');
+                    clue.innerHTML = '📁 <b>เบาะแสจากแฟ้มลับ:</b> ตรวจพบข้อมูลตรงกับตัวเลือกที่มีกรอบสีทอง!';
+                    clue.style.display = 'block';
+                    revealed = true;
+                }
+            } else if (m.type === 'fill') {
+                const slot = document.querySelector('.drop-zone');
+                if (slot) {
+                    const ans = slot.getAttribute('data-expected');
+                    document.querySelectorAll('.word-piece').forEach(p => {
+                        if (p.innerText.trim() === ans) p.classList.add('file-hint');
+                    });
+                    clue.innerHTML = `📁 <b>เบาะแสจากแฟ้มลับ:</b> คำที่ควรเติมในช่องว่างคือ <b>"${ans}"</b>`;
+                    clue.style.display = 'block';
+                    revealed = true;
+                }
+            }
+
+            if (revealed) {
+                playSound('success');
+                usedFileThisQ = true;
+                agentData.itemFile = fCount - 1;
+                localStorage.setItem('agentData', JSON.stringify(agentData));
+                refreshItemButtons();
+                fetch(`${WEB_APP_URL}?action=updateScore&agentId=${encodeURIComponent(agentData.agentId)}&caseNum=0&rewardType=file&rewardAmount=-1`).catch(e=>{});
+            }
+        }
+
         // ================= ระบบจับเวลา =================
         function startTimer() {
             clearInterval(timerInterval);
             timeLeft = 30;
             updateTimerUI();
             
-            const btnTime = document.getElementById('btn-use-time');
-            if (parseInt(agentData.itemTime) > 0) {
-                btnTime.innerText = `⏳ ใช้ 1 นาฬิกาทราย (+15s) [เหลือ ${agentData.itemTime}]`;
-                btnTime.style.display = 'inline-block';
-            } else {
-                btnTime.style.display = 'none';
-            }
+            refreshItemButtons();
 
             timerInterval = setInterval(() => {
                 if(isChecking) return; // ถ้ากำลังตรวจคำตอบอยู่ ให้หยุดเวลาชั่วคราว
@@ -224,12 +336,7 @@
                 timeLeft += 15;
                 updateTimerUI();
                 
-                const btnTime = document.getElementById('btn-use-time');
-                if (parseInt(agentData.itemTime) <= 0) {
-                    btnTime.style.display = 'none';
-                } else {
-                    btnTime.innerText = `⏳ ใช้ 1 นาฬิกาทราย (+15s) [เหลือ ${agentData.itemTime}]`;
-                }
+                refreshItemButtons();
                 
                 fetch(`${WEB_APP_URL}?action=updateScore&agentId=${encodeURIComponent(agentData.agentId)}&caseNum=0&rewardType=time&rewardAmount=-1`).catch(e=>{});
             }
@@ -271,6 +378,10 @@
             contentDiv.innerHTML = ''; bankDiv.innerHTML = '';
             bankDiv.style.display = 'none'; btn.style.display = 'none'; msg.innerText = '';
             activeSlot = null;
+            usedHintThisQ = false;
+            usedFileThisQ = false;
+            const clueEl = document.getElementById('clue-banner');
+            if (clueEl) { clueEl.style.display = 'none'; clueEl.innerHTML = ''; }
 
             if (m.type === 'fill') {
                 let html = m.sentence.replace(/{slot:(.*?)}/g, '<span class="drop-zone" onclick="playSound(\'click\'); selectSlot(this)" data-expected="$1"></span>');
@@ -284,7 +395,7 @@
                     if(!isChecking) checkFill();
                 };
             } else if (m.type === 'choice') {
-                m.choices.forEach(c => contentDiv.innerHTML += `<button class="choice-btn" onclick="checkChoice(this, ${c.correct})">${c.text}</button>`);
+                m.choices.forEach(c => contentDiv.innerHTML += `<button class="choice-btn" data-correct="${c.correct}" onclick="checkChoice(this, ${c.correct})">${c.text}</button>`);
             }
 
             startTimer(); 
