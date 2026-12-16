@@ -69,7 +69,9 @@
                 <h2>AGENT <span id="display-name" style="color:#ffb300;">UNKNOWN</span></h2>
                 <div class="stat-text">RANK: <span class="highlight" id="display-rank">---</span></div>
                 <div class="stat-text">EXP: <span class="highlight" id="display-exp">0</span></div>
-                <div class="stat-text">APP SCORE: <span class="highlight" id="display-score">0 / 30</span></div>
+                <div class="stat-text">APP SCORE (ในแอป): <span class="highlight" id="display-score">0 / 30</span></div>
+                <div class="stat-text">FORMATIVE (คะแนนเก็บ): <span class="highlight" id="display-formative" style="color:#00bfff;">0 / 50</span></div>
+                <div class="stat-text" id="exam-score-line" style="display:none;">EXAM SCORE (คะแนนสอบ): <span class="highlight" id="display-exam" style="color:#ffeb3b;">-</span></div>
             </div>
         </div>
 
@@ -97,6 +99,7 @@
     </div>
 
     <script>
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby4Ji-VVWI2IOzYvTcdwltergbdWGfxru32TjoPCMQxc_EZeiTGT_9XAVcAVrjhXj_wpQ/exec';
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playSound(type) {
             if (!audioCtx) return;
@@ -116,7 +119,24 @@
         document.addEventListener("DOMContentLoaded", () => {
             if (!agentData) { window.location.href = 'index.html'; return; }
             renderProfile();
+            syncLatestProfile();
         });
+
+        async function syncLatestProfile() {
+            try {
+                const res = await fetch(`${WEB_APP_URL}?action=sync&agentId=${encodeURIComponent(agentData.agentId)}`);
+                const result = await res.json();
+                if (result.status === 'success') {
+                    agentData = result;
+                    localStorage.setItem('agentData', JSON.stringify(result));
+                    renderProfile();
+                }
+            } catch (e) {}
+        }
+
+        function hasScore(val) {
+            return val !== null && val !== undefined && val !== '';
+        }
 
         function renderProfile() {
             document.getElementById('display-name').innerText = agentData.firstName;
@@ -154,8 +174,30 @@
             else if (exp >= 150) { rankScore = 3; nextRank = "Interpreter Spy"; expNeeded = 450 - exp; }
             else { rankScore = 1; nextRank = "Field Agent"; expNeeded = 150 - exp; }
 
+            const wsRaw = agentData.worksheetScore;
+            const gpRaw = agentData.groupProjectScore;
+            const wsDone = hasScore(wsRaw);
+            const gpDone = hasScore(gpRaw);
+            const wsNum = wsDone && !isNaN(Number(wsRaw)) ? Number(wsRaw) : 0;
+            const gpNum = gpDone && !isNaN(Number(gpRaw)) ? Number(gpRaw) : 0;
+
             const totalAppScore = casesScore + rankScore;
+            const totalFormative = totalAppScore + wsNum + gpNum;
             document.getElementById('display-score').innerText = `${totalAppScore} / 30`;
+            document.getElementById('display-formative').innerText = `${totalFormative} / 50`;
+
+            const midRaw = agentData.midtermScore;
+            const finRaw = agentData.finalScore;
+            const examLine = document.getElementById('exam-score-line');
+            if (hasScore(midRaw) || hasScore(finRaw)) {
+                const parts = [];
+                if (hasScore(midRaw)) parts.push(`กลางภาค ${midRaw}/20`);
+                if (hasScore(finRaw)) parts.push(`ปลายภาค ${finRaw}/30`);
+                document.getElementById('display-exam').innerText = parts.join(' | ');
+                examLine.style.display = 'block';
+            } else {
+                examLine.style.display = 'none';
+            }
 
             // Render Lists
             const completedList = document.getElementById('completed-list');
@@ -172,28 +214,46 @@
             // Render Cases
             for (let i = 1; i <= 6; i++) {
                 if (i < currentCase) {
-                    completedHtml += `<li class="status-box status-done"><span class="task-name">✔ ${casesNames[i-1]}</span><span class="task-points">+4 pts</span></li>`;
+                    const sc = Array.isArray(agentData.caseScores) && hasScore(agentData.caseScores[i-1]) ? agentData.caseScores[i-1] : 4;
+                    completedHtml += `<li class="status-box status-done"><span class="task-name">✔ ${casesNames[i-1]}</span><span class="task-points">+${sc}/4 pts</span></li>`;
                 } else {
                     pendingHtml += `<li class="status-box status-pending"><span class="task-name">❌ ${casesNames[i-1]}</span><span class="task-points">รอทำภารกิจ (4 pts)</span></li>`;
                 }
             }
 
-            // Add offline tasks to pending
-            pendingHtml += `<li class="status-box status-offline"><span class="task-name">📄 ใบงานสรุปความรู้ (ออฟไลน์)</span><span class="task-points">5 pts</span></li>`;
-            pendingHtml += `<li class="status-box status-offline"><span class="task-name">👥 โปรเจกต์กลุ่ม (ออฟไลน์)</span><span class="task-points">15 pts</span></li>`;
+            // Offline tasks synced from Google Sheets
+            if (wsDone) {
+                const wsLabel = isNaN(Number(wsRaw)) ? `${wsRaw}` : `+${wsRaw}/5 pts`;
+                completedHtml += `<li class="status-box status-done"><span class="task-name">✔ 📄 ใบงานสรุปความรู้ (ออฟไลน์)</span><span class="task-points">${wsLabel}</span></li>`;
+            } else {
+                pendingHtml += `<li class="status-box status-offline"><span class="task-name">📄 ใบงานสรุปความรู้ (ออฟไลน์)</span><span class="task-points">รอยืนยัน (5 pts)</span></li>`;
+            }
 
-            if(completedHtml === '') completedHtml = `<li style="color:#666; padding:10px;">ยังไม่มีภารกิจที่ทำสำเร็จ</li>`;
+            if (gpDone) {
+                const gpLabel = isNaN(Number(gpRaw)) ? `${gpRaw}` : `+${gpRaw}/15 pts`;
+                completedHtml += `<li class="status-box status-done"><span class="task-name">✔ 👥 โปรเจกต์กลุ่ม (ออฟไลน์)</span><span class="task-points">${gpLabel}</span></li>`;
+            } else {
+                pendingHtml += `<li class="status-box status-offline"><span class="task-name">👥 โปรเจกต์กลุ่ม (ออฟไลน์)</span><span class="task-points">รอยืนยัน (15 pts)</span></li>`;
+            }
+
+            if (completedHtml === '') completedHtml = `<li style="color:#666; padding:10px;">ยังไม่มีภารกิจที่ทำสำเร็จ</li>`;
+            if (pendingHtml === '') pendingHtml = `<li style="color:#00ff00; padding:10px;">🎉 ยอดเยี่ยม! คุณส่งงานครบทุกรายการแล้ว</li>`;
             
             completedList.innerHTML = completedHtml;
             pendingList.innerHTML = pendingHtml;
 
             // Render Advice
-            let adviceHtml = `ตอนนี้คุณได้คะแนนในแอปพลิเคชัน <b>${totalAppScore} จาก 30 คะแนน</b><br>`;
+            let adviceHtml = `ตอนนี้คุณได้คะแนนในแอป <b>${totalAppScore} / 30 คะแนน</b> และรวมคะแนนเก็บทั้งหมด <b>${totalFormative} / 50 คะแนน</b><br>`;
             
             if (casesCompleted < 6) {
-                adviceHtml += `<br>🔸 <b>สิ่งแรกที่ต้องทำ:</b> ไปเคลียร์คดีหลักให้ครบ (ได้คดีละ 4 คะแนน)`;
+                adviceHtml += `<br>🔸 <b>คดีหลัก (ออนไลน์):</b> เหลืออีก ${6 - casesCompleted} คดี รีบไปเคลียร์ให้ครบ (ได้คดีละ 4 คะแนน)`;
             }
-            
+            if (!wsDone || !gpDone) {
+                const missing = [];
+                if (!wsDone) missing.push('ใบงานสรุปความรู้ (5 คะแนน)');
+                if (!gpDone) missing.push('โปรเจกต์กลุ่ม (15 คะแนน)');
+                adviceHtml += `<br>🔸 <b>งานออฟไลน์:</b> อย่าลืมส่ง ${missing.join(' และ ')} กับคุณครูนะครับ`;
+            }
             if (nextRank === "MAX") {
                 adviceHtml += `<br>🔸 <b>คะแนนความขยัน:</b> สุดยอดมาก! คุณได้คะแนนยศ <b>เต็ม 6 คะแนน</b> แล้ว!`;
             } else {
