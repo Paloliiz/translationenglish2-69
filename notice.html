@@ -162,7 +162,7 @@
                 <div class="rank-icon">🔰</div>
                 <div class="rank-details">
                     <div class="rank-name" style="color: #ccc;">Rookie Agent</div>
-                    <div class="rank-req">เริ่มต้น (0 EXP)</div>
+                    <div class="rank-req">เริ่มต้น (0 EXP — เริ่มนับเมื่อเข้าสู่ระบบครั้งแรก)</div>
                 </div>
                 <div class="rank-score">+1 คะแนน</div>
             </div>
@@ -172,7 +172,7 @@
         <div class="section-box" style="margin-top: 30px;">
             <div class="section-title">✅ ระบบติดตามงาน (TASK TRACKER)</div>
             <div style="font-family: 'Arial', sans-serif; font-size: 13px; color: #888;">
-                สถานะของงานออนไลน์จะอัปเดตอัตโนมัติ ส่วนงานออฟไลน์ให้เช็กกับคุณครูผู้สอน
+                สถานะของงานออนไลน์และออฟไลน์จะดึงข้อมูลล่าสุดจากตารางคะแนนของคุณครูอัตโนมัติ
             </div>
             
             <ul class="task-list" id="task-tracker">
@@ -183,6 +183,7 @@
     </div>
 
     <script>
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby4Ji-VVWI2IOzYvTcdwltergbdWGfxru32TjoPCMQxc_EZeiTGT_9XAVcAVrjhXj_wpQ/exec';
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playSound(type) {
             if (!audioCtx) return;
@@ -202,33 +203,57 @@
         document.addEventListener("DOMContentLoaded", () => {
             if (!agentData) { window.location.href = 'index.html'; return; }
             renderTaskTracker();
+            syncLatestData();
         });
+
+        async function syncLatestData() {
+            try {
+                const res = await fetch(`${WEB_APP_URL}?action=sync&agentId=${encodeURIComponent(agentData.agentId)}`);
+                const result = await res.json();
+                if (result.status === 'success') {
+                    agentData = result;
+                    localStorage.setItem('agentData', JSON.stringify(result));
+                    renderTaskTracker();
+                }
+            } catch (e) {}
+        }
+
+        function hasScore(val) {
+            return val !== null && val !== undefined && val !== '';
+        }
 
         function renderTaskTracker() {
             const list = document.getElementById('task-tracker');
             const currentCase = parseInt(agentData.currentCase) || 1;
+            const ws = agentData.worksheetScore;
+            const gp = agentData.groupProjectScore;
             
             const tasks = [
-                { name: "เคลียร์ภารกิจ CASE 01: The Broken Story", type: "ONLINE", isDone: currentCase > 1 },
-                { name: "เคลียร์ภารกิจ CASE 02: Identify the Target", type: "ONLINE", isDone: currentCase > 2 },
-                { name: "เคลียร์ภารกิจ CASE 03: Crime Scene Inv.", type: "ONLINE", isDone: currentCase > 3 },
-                { name: "เคลียร์ภารกิจ CASE 04: The Secret Code", type: "ONLINE", isDone: currentCase > 4 },
-                { name: "เคลียร์ภารกิจ CASE 05: Translation Kitchen", type: "ONLINE", isDone: currentCase > 5 },
-                { name: "เคลียร์ภารกิจ CASE 06: Director's Cut", type: "ONLINE", isDone: currentCase > 6 },
-                { name: "ส่งใบงานสรุปความรู้ (5 คะแนน)", type: "OFFLINE", isDone: false },
-                { name: "ส่งชิ้นงานกลุ่ม Project การแปล (15 คะแนน)", type: "OFFLINE", isDone: false }
+                { name: "เคลียร์ภารกิจ CASE 01: The Broken Story", type: "ONLINE", isDone: currentCase > 1, max: 4 },
+                { name: "เคลียร์ภารกิจ CASE 02: Identify the Target", type: "ONLINE", isDone: currentCase > 2, max: 4 },
+                { name: "เคลียร์ภารกิจ CASE 03: Crime Scene Inv.", type: "ONLINE", isDone: currentCase > 3, max: 4 },
+                { name: "เคลียร์ภารกิจ CASE 04: The Secret Code", type: "ONLINE", isDone: currentCase > 4, max: 4 },
+                { name: "เคลียร์ภารกิจ CASE 05: Translation Kitchen", type: "ONLINE", isDone: currentCase > 5, max: 4 },
+                { name: "เคลียร์ภารกิจ CASE 06: Director's Cut", type: "ONLINE", isDone: currentCase > 6, max: 4 },
+                { name: "ส่งใบงานสรุปความรู้ (5 คะแนน)", type: "OFFLINE", isDone: hasScore(ws), score: ws, max: 5 },
+                { name: "ส่งชิ้นงานกลุ่ม Project การแปล (15 คะแนน)", type: "OFFLINE", isDone: hasScore(gp), score: gp, max: 15 }
             ];
 
             let html = "";
             tasks.forEach(task => {
                 let typeClass = task.type === "ONLINE" ? "type-online" : "type-offline";
-                let statusHtml = task.isDone 
-                    ? `<span class="task-status status-done">✔ COMPLETED</span>` 
-                    : `<span class="task-status status-pending">⏳ PENDING</span>`;
-                
-                // ถืองานออฟไลน์ให้ขึ้นว่าต้องเช็คกับครู
-                if(task.type === "OFFLINE") {
-                    statusHtml = `<span class="task-status" style="color:#aaa;">รอยืนยันจากครู</span>`;
+                let statusHtml = "";
+                if (task.type === "ONLINE") {
+                    statusHtml = task.isDone
+                        ? `<span class="task-status status-done">✔ COMPLETED</span>`
+                        : `<span class="task-status status-pending">⏳ PENDING</span>`;
+                } else {
+                    if (task.isDone) {
+                        const label = isNaN(Number(task.score)) ? `✔ ${task.score}` : `✔ ส่งแล้ว (${task.score}/${task.max})`;
+                        statusHtml = `<span class="task-status status-done">${label}</span>`;
+                    } else {
+                        statusHtml = `<span class="task-status" style="color:#ff9800;">⏳ รอยืนยันจากครู</span>`;
+                    }
                 }
 
                 html += `
