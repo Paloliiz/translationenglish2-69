@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ติวสอบกลางภาค &amp; ข้อสอบคู่ขนาน | การแปลภาษาอังกฤษ 2 (ม.6)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --crimson: #991b1b;
+      --crimson-dark: #7f1d1d;
+      --crimson-soft: #fef2f2;
+      --crimson-border: #fecaca;
+      --navy: #1e293b;
+      --slate: #475569;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4, .heading-font { font-family: 'Prompt', 'Sarabun', sans-serif; }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--crimson-dark), var(--crimson));
+      color: #fff;
+      padding: 20px 18px 18px;
+      box-shadow: 0 4px 16px rgba(127, 29, 29, 0.18);
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .school-tag {
+      font-size: 12.5px;
+      opacity: 0.9;
+      letter-spacing: 0.3px;
+    }
+    .topbar h1 {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .topbar-sub {
+      font-size: 13.5px;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+    .stat-pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      text-align: right;
+    }
+    .stat-pill strong { display: block; font-size: 16px; font-family: 'Prompt', sans-serif; }
+
+    /* Main Container */
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* Main Mode Switcher */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 640px) {
+      .main-tabs { grid-template-columns: 1fr; }
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.18s;
+      font-family: 'Prompt', sans-serif;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tab-btn:hover { border-color: var(--crimson); transform: translateY(-1px); }
+    .tab-btn.active {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      box-shadow: 0 4px 12px rgba(153, 27, 27, 0.12);
+    }
+    .tab-icon {
+      font-size: 22px;
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tab-btn.active .tab-icon { background: var(--crimson); color: #fff; }
+    .tab-title { font-size: 14.5px; font-weight: 600; display: block; }
+    .tab-desc { font-size: 12px; color: var(--muted); font-family: 'Sarabun', sans-serif; }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--crimson-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Study Guide Sub-tabs */
+    .unit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: 'Prompt', sans-serif;
+      color: var(--slate);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .pill:hover { border-color: var(--crimson); color: var(--crimson); }
+    .pill.active { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+
+    .rule-box {
+      background: var(--crimson-soft);
+      border-left: 4px solid var(--crimson);
+      padding: 12px 15px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+    .trap-box {
+      background: var(--amber-soft);
+      border-left: 4px solid #d97706;
+      padding: 12px 15px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+      font-size: 14.5px;
+    }
+    .tip-box {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      padding: 12px 15px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+      font-size: 14.5px;
+    }
+
+    table.study-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 14.5px;
+    }
+    table.study-table th {
+      background: #f1f5f9;
+      color: var(--navy);
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    table.study-table td {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.study-table tr:nth-child(even) td { background: #fafafa; }
+
+    .bad { color: #b91c1c; text-decoration: line-through; }
+    .good { color: #15803d; font-weight: 700; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--crimson); color: #fff; }
+    .btn-primary:hover { background: var(--crimson-dark); }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--crimson); color: var(--crimson); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Question UI */
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Prompt', sans-serif;
+    }
+    .badge-unit { background: var(--blue-soft); color: var(--blue); }
+    .badge-easy { background: #dcfce7; color: #166534; }
+    .badge-med { background: #fef3c7; color: #92400e; }
+    .badge-hard { background: #fee2e2; color: #991b1b; }
+
+    .q-text {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      width: 100%;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 15.5px;
+      color: var(--navy);
+      transition: 0.14s;
+      line-height: 1.5;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--crimson); background: #fffafa; }
+    .opt-key {
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #f1f5f9;
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13.5px;
+    }
+    .opt-btn.selected { border-color: var(--blue); background: var(--blue-soft); }
+    .opt-btn.selected .opt-key { background: var(--blue); color: #fff; }
+    .opt-btn.correct { border-color: var(--green); background: var(--green-soft); }
+    .opt-btn.correct .opt-key { background: var(--green); color: #fff; }
+    .opt-btn.wrong { border-color: #dc2626; background: #fef2f2; }
+    .opt-btn.wrong .opt-key { background: #dc2626; color: #fff; }
+
+    .exp-box {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      display: none;
+    }
+    .exp-box.show { display: block; }
+    .exp-box.ok { background: var(--green-soft); border: 1px solid #bbf7d0; color: #14532d; }
+    .exp-box.no { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
+
+    /* Exam Simulation Bar & Grid */
+    .exam-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+    }
+    .timer-badge {
+      font-family: 'Prompt', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .timer-badge.warn { background: var(--amber-soft); color: var(--amber); }
+    .timer-badge.danger { background: #fee2e2; color: #b91c1c; }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px) {
+      .nav-grid { grid-template-columns: repeat(8, 1fr); }
+    }
+    .nav-dot {
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: 'Prompt', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate);
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-dot.current { border: 2px solid var(--crimson); color: var(--crimson); font-weight: 700; }
+    .nav-dot.answered { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+    .nav-dot.flagged::after {
+      content: "●";
+      position: absolute;
+      top: -3px;
+      right: 2px;
+      font-size: 9px;
+      color: #d97706;
+    }
+
+    /* Results Breakdown */
+    .score-hero {
+      text-align: center;
+      padding: 22px 16px;
+      background: linear-gradient(135deg, #fff5f5, #ffffff);
+      border: 1.5px solid var(--crimson-border);
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    .score-big {
+      font-family: 'Prompt', sans-serif;
+      font-size: 46px;
+      font-weight: 700;
+      color: var(--crimson);
+      line-height: 1.1;
+    }
+    .bar-row { margin-bottom: 11px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--crimson); border-radius: 999px; transition: width 0.5s ease; }
+    .bar-fill.good-bar { background: var(--green); }
+    .bar-fill.mid-bar { background: #d97706; }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .review-item.is-right { border-left-color: var(--green); }
+    .review-item.is-wrong { border-left-color: #dc2626; }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 26px;
+    }
+    .footer-note a { color: var(--crimson); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="school-tag">โรงเรียนเขาฉกรรจ์วิทยาคม • รายวิชา การแปลภาษาอังกฤษ 2 (ม.6)</div>
+        <h1>ศูนย์ติวสอบกลางภาค &amp; ข้อสอบคู่ขนาน</h1>
+        <div class="topbar-sub">ขอบเขตเนื้อหา บทที่ 1 – 4 • รูปแบบปรนัย 4 ตัวเลือก (A–D) 40 ข้อ • เวลาสอบจริง 40 นาที (20 คะแนน)</div>
+      </div>
+      <div class="stat-pill">
+        <span>คะแนนจำลองสูงสุด</span>
+        <strong id="best-score-display">ยังไม่เคยสอบ</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Main Navigation -->
+    <nav class="main-tabs">
+      <button class="tab-btn active" id="tab-study" onclick="switchMainTab('study')">
+        <span class="tab-icon">📖</span>
+        <span>
+          <span class="tab-title">1. สรุปเนื้อหาติวสอบ</span>
+          <span class="tab-desc">ทบทวนกฎเหล็ก บทที่ 1–4</span>
+        </span>
+      </button>
+      <button class="tab-btn" id="tab-practice" onclick="switchMainTab('practice')">
+        <span class="tab-icon">✏️</span>
+        <span>
+          <span class="tab-title">2. ฝึกทำข้อสอบคู่ขนาน</span>
+          <span class="tab-desc">เลือกทีละบท เฉลยทันที</span>
+        </span>
+      </button>
+      <button class="tab-btn" id="tab-mock" onclick="switchMainTab('mock')">
+        <span class="tab-icon">⏱️</span>
+        <span>
+          <span class="tab-title">3. จำลองห้องสอบจริง</span>
+          <span class="tab-desc">40 ข้อ / 40 นาที (20 คะแนน)</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- ==================== PANEL 1: STUDY GUIDE ==================== -->
+    <section id="panel-study" class="panel active">
+      <div class="unit-pills">
+        <button class="pill active" onclick="showStudyUnit(1, this)">Unit 1: Conjunctions</button>
+        <button class="pill" onclick="showStudyUnit(2, this)">Unit 2: Relative Clauses</button>
+        <button class="pill" onclick="showStudyUnit(3, this)">Unit 3: Passive Voice</button>
+        <button class="pill" onclick="showStudyUnit(4, this)">Unit 4: Sense-for-Sense</button>
+        <button class="pill" onclick="showStudyUnit(5, this)">เช็กลิสต์ก่อนเข้าห้องสอบ</button>
+      </div>
+
+      <!-- Study Unit 1 -->
+      <div id="study-u1" class="card study-unit">
+        <div class="card-title">
+          <span>Unit 1: Translating Conjunctions (การแปลคำเชื่อม)</span>
+          <span class="badge badge-unit">ออกสอบ 10 ข้อ (5 คะแนน)</span>
+        </div>
+        <div class="rule-box">
+          <strong>กฎเหล็ก:</strong> คำเชื่อมภาษาอังกฤษ 1 คำ แปลเป็นภาษาไทยได้หลายคำ ขึ้นอยู่กับ <strong>บริบท</strong> และ <strong>ระดับภาษา (ทางการ vs ภาษาพูด)</strong> ไม่จำเป็นต้องแปลคำเดียวเสมอไป
+        </div>
+        <table class="study-table">
+          <thead>
+            <tr>
+              <th style="width:16%;">คำเชื่อม</th>
+              <th style="width:20%;">หน้าที่</th>
+              <th style="width:32%;">คำแปลภาษาไทยตามระดับภาษา</th>
+              <th style="width:32%;">ตัวอย่างการใช้งาน</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>AND</strong></td>
+              <td>คล้อยตาม / ลำดับเหตุการณ์</td>
+              <td>• <strong>และ</strong> (ทางการ)<br>• <strong>กับ</strong> (สั้น/พูด)<br>• <strong>แล้วก็ / แถมยัง</strong> (ลำดับเวลา/เสริม)</td>
+              <td>Finished homework <em>and</em> went to bed.<br>→ ทำการบ้านเสร็จ<strong>แล้วก็</strong>เข้านอน</td>
+            </tr>
+            <tr>
+              <td><strong>BUT</strong></td>
+              <td>ขัดแย้ง</td>
+              <td>• <strong>แต่</strong> (ทั่วไป)<br>• <strong>แต่ก็ / แต่ก็ยัง</strong> (ฝ่าฟันอุปสรรค)<br>• <strong>ทว่า</strong> (ทางการมาก/วรรณกรรม)</td>
+              <td>Tired <em>but</em> finished the race.<br>→ เหนื่อยมาก <strong>แต่ก็</strong>วิ่งจนจบได้</td>
+            </tr>
+            <tr>
+              <td><strong>OR</strong></td>
+              <td>ทางเลือก / เตือน</td>
+              <td>• <strong>หรือ / หรือไม่ก็</strong> (ทางเลือก)<br>• <strong>มิฉะนั้น / ไม่งั้น</strong> (คำเตือน/ผลเสีย)</td>
+              <td>Study hard, <em>or</em> you will fail.<br>→ ตั้งใจเรียน <strong>มิฉะนั้น</strong>จะสอบตก</td>
+            </tr>
+            <tr>
+              <td><strong>SO</strong></td>
+              <td>เหตุและผล</td>
+              <td>• <strong>ดังนั้น</strong> (ทางการ)<br>• <strong>จึง</strong> (กึ่งทางการ/กระชับ)<br>• <strong>ก็เลย</strong> (ภาษาพูดธรรมชาติที่สุด)</td>
+              <td>Road flooded, <em>so</em> classes moved online.<br>→ น้ำท่วม <strong>จึง</strong>เรียนออนไลน์</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="tip-box">
+          <strong>ศิลปะการละคำเชื่อม:</strong> ภาษาไทยไม่ชอบคำฟุ่มเฟือย หากเป็นประโยคสั้นๆ ต่อเนื่องกัน สามารถละคำว่า "และ" ออกได้ เช่น <em>"Open the window and let fresh air in."</em> → <strong>"เปิดหน้าต่างให้อากาศถ่ายเท"</strong>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary btn-sm" onclick="jumpToUnitPractice(1)">ฝึกทำข้อสอบคู่ขนาน Unit 1 (10 ข้อ) →</button>
+        </div>
+      </div>
+
+      <!-- Study Unit 2 -->
+      <div id="study-u2" class="card study-unit" style="display:none;">
+        <div class="card-title">
+          <span>Unit 2: Translating Relative Clauses (การแปลอนุประโยคขยาย)</span>
+          <span class="badge badge-unit">ออกสอบ 10 ข้อ (5 คะแนน)</span>
+        </div>
+        <div class="trap-box">
+          <strong>กับดักที่ต้องเลี่ยง:</strong> ห้ามแปล <em>who / which / that</em> ตรงตัวว่า <span class="bad">"ผู้ซึ่ง / อันซึ่ง"</span> และห้ามแปล <em>where</em> ว่า <span class="bad">"ที่ซึ่ง / ซึ่งเป็นสถานที่ที่"</span> เพราะภาษาไทยจะฟังดูแข็งทื่อเหมือนหุ่นยนต์
+        </div>
+        <table class="study-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">เทคนิคการแปล</th>
+              <th style="width:36%;">เมื่อไหร่ควรใช้</th>
+              <th style="width:40%;">ตัวอย่าง</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. ใช้ "ที่" (รวบประโยค)</strong></td>
+              <td>ส่วนขยายสั้นๆ กระชับ ขยายคน สิ่งของ หรือสถานที่</td>
+              <td>The man <em>who</em> wears a blue shirt<br>→ <span class="good">ผู้ชายที่ใส่เสื้อสีฟ้า</span></td>
+            </tr>
+            <tr>
+              <td><strong>2. ใช้ "ซึ่ง" (แยกประโยค)</strong></td>
+              <td>ส่วนขยายยาวมาก หรือมีเครื่องหมายจุลภาค <code>, which...</code> ขยาย<strong>เหตุการณ์ทั้งประโยค</strong></td>
+              <td>He arrived late, <em>which</em> worried everyone.<br>→ เขามาสาย <strong>ซึ่ง</strong>ทำให้ทุกคนเป็นห่วง</td>
+            </tr>
+            <tr>
+              <td><strong>3. การแปล Where</strong></td>
+              <td>รวบเป็นคำว่า <strong>"ที่"</strong> ได้เลย ไม่ต้องใช้ "ที่ซึ่ง"</td>
+              <td>The town <em>where</em> I grew up<br>→ <span class="good">เมืองที่ฉันเติบโตมา</span></td>
+            </tr>
+            <tr>
+              <td><strong>4. แปลจากหลังไปหน้า / คงคำนามหลัก</strong></td>
+              <td>จับให้ได้ว่า<strong>คำนามหลัก</strong>คืออะไร แล้วเอาส่วนขยายมาต่อท้ายให้ชัดเจน ไม่สลับประธานผิดตัว</td>
+              <td>The policy <em>that the board approved</em>...<br>→ <span class="good">นโยบายที่คณะกรรมการอนุมัติ...</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary btn-sm" onclick="jumpToUnitPractice(2)">ฝึกทำข้อสอบคู่ขนาน Unit 2 (10 ข้อ) →</button>
+        </div>
+      </div>
+
+      <!-- Study Unit 3 -->
+      <div id="study-u3" class="card study-unit" style="display:none;">
+        <div class="card-title">
+          <span>Unit 3: Translating Passive Voice (การแปลประโยคกรรมวาจก)</span>
+          <span class="badge badge-unit">ออกสอบ 10 ข้อ (5 คะแนน)</span>
+        </div>
+        <div class="rule-box">
+          <strong>โครงสร้าง Passive Voice:</strong> <code>Verb to be (is/am/are/was/were) + V.3</code><br>
+          • ปัจจุบัน (เอกพจน์ <code>is</code> / พหูพจน์ <code>are</code>) &nbsp;|&nbsp; อดีต (เอกพจน์ <code>was</code> / พหูพจน์ <code>were</code>)<br>
+          <strong>กฎเหล็กการแปล:</strong> ห้ามแปล Passive Voice เป็นคำว่า <strong>"ถูก"</strong> ทุกประโยค! ต้องเลือกให้เหมาะกับความหมาย
+        </div>
+        <table class="study-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">วิธีแปล 4 แบบ</th>
+              <th style="width:34%;">ใช้กับบริบทใด</th>
+              <th style="width:42%;">ตัวอย่างเปรียบเทียบ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. ใช้ "ถูก / โดน"</strong></td>
+              <td>เหตุการณ์<strong>แง่ลบ</strong> ความเสียหาย อุบัติเหตุ</td>
+              <td>The bike <em>was stolen</em>.<br>→ <span class="good">จักรยานถูกขโมย</span></td>
+            </tr>
+            <tr>
+              <td><strong>2. ใช้ "ได้รับ / ได้รับการ"</strong></td>
+              <td>เหตุการณ์<strong>แง่บวก</strong> เกียรติยศ หรือภาษาทางการ</td>
+              <td>She <em>was awarded</em> first prize.<br>→ <span class="good">เธอได้รับรางวัลชนะเลิศ</span> <span class="bad">(ไม่ใช้ ถูกมอบ)</span></td>
+            </tr>
+            <tr>
+              <td><strong>3. ละคำว่า "ถูก"</strong></td>
+              <td>ข้อเท็จจริงทั่วไป ประวัติการสร้าง หรือป้ายประกาศข้อบังคับ</td>
+              <td>This bridge <em>was built</em> in 1985.<br>→ <span class="good">สะพานนี้สร้างขึ้นในปี 1985</span><br>Phones <em>must be turned off</em>. → <span class="good">กรุณาปิดโทรศัพท์</span></td>
+            </tr>
+            <tr>
+              <td><strong>4. สลับเป็น Active</strong></td>
+              <td>เมื่อมี <code>by + ผู้กระทำ</code> โดยเฉพาะในข่าวหรือเหตุการณ์ที่รู้คนทำชัด</td>
+              <td>Opened <em>by the director</em>.<br>→ <span class="good">ผู้อำนวยการเป็นประธานเปิด...</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary btn-sm" onclick="jumpToUnitPractice(3)">ฝึกทำข้อสอบคู่ขนาน Unit 3 (10 ข้อ) →</button>
+        </div>
+      </div>
+
+      <!-- Study Unit 4 -->
+      <div id="study-u4" class="card study-unit" style="display:none;">
+        <div class="card-title">
+          <span>Unit 4: Sense-for-Sense Translation (การแปลเอาความ)</span>
+          <span class="badge badge-unit">ออกสอบ 10 ข้อ (5 คะแนน)</span>
+        </div>
+        <div class="rule-box">
+          • <strong>Word-for-Word (แปลตรงตัว):</strong> เหมาะกับเอกสารที่ต้องเคร่งครัดคำศัพท์ เช่น กฎหมาย คู่มือเทคนิค<br>
+          • <strong>Sense-for-Sense (แปลเอาความ):</strong> ดูบริบทและความหมายแฝงเป็นหลัก เพื่อให้ภาษาไทยลื่นไหล เป็นธรรมชาติ
+        </div>
+        <table class="study-table">
+          <thead>
+            <tr>
+              <th style="width:28%;">สำนวน / กริยาวลีที่ต้องรู้</th>
+              <th style="width:28%;">แปลตรงตัว (ผิด/เพี้ยน)</th>
+              <th style="width:44%;">ความหมายจริง (Sense-for-Sense)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>It's raining cats and dogs.</strong></td><td><span class="bad">ฝนตกเป็นหมาและแมว</span></td><td><span class="good">ฝนตกหนักมาก</span></td></tr>
+            <tr><td><strong>I'm broke.</strong></td><td><span class="bad">ฉันแตกหัก / ฉันพังแล้ว</span></td><td><span class="good">ฉันถังแตก (ไม่มีเงิน)</span></td></tr>
+            <tr><td><strong>A piece of cake</strong></td><td><span class="bad">เค้กหนึ่งชิ้น</span></td><td><span class="good">เรื่องง่ายมาก / ง่ายเหมือนปอกกล้วยเข้าปาก</span></td></tr>
+            <tr><td><strong>Break a leg!</strong></td><td><span class="bad">ขอให้ขาหัก</span></td><td><span class="good">ขอให้โชคดี! (ใช้อวยพรก่อนแข่ง/แสดง/สอบ)</span></td></tr>
+            <tr><td><strong>Under the weather</strong></td><td><span class="bad">อยู่ใต้สภาพอากาศ</span></td><td><span class="good">ไม่สบาย / รู้สึกครั่นเนื้อครั่นตัว</span></td></tr>
+            <tr><td><strong>Look after</strong></td><td><span class="bad">มองตามหลัง</span></td><td><span class="good">ดูแลเอาใจใส่</span></td></tr>
+            <tr><td><strong>Give up</strong></td><td><span class="bad">ให้ขึ้นไป</span></td><td><span class="good">ยอมแพ้ / เลิกล้มความตั้งใจ</span></td></tr>
+          </tbody>
+        </table>
+        <div class="tip-box">
+          <strong>Phrasal Verbs &amp; Register:</strong> กริยาตัวเดิมเมื่อเปลี่ยนบุพบท ความหมายเปลี่ยนทันที (เช่น <em>give up</em> = ยอมแพ้, <em>give away</em> = แจกฟรี) และต้องเลือกระดับภาษา (Register) ให้ตรงผู้รับสาร เช่น อีเมล/จดหมายประชุมใช้คำสุภาพทางการ ไม่ใช้ภาษาแชท
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary btn-sm" onclick="jumpToUnitPractice(4)">ฝึกทำข้อสอบคู่ขนาน Unit 4 (10 ข้อ) →</button>
+        </div>
+      </div>
+
+      <!-- Study Checklist -->
+      <div id="study-u5" class="card study-unit" style="display:none;">
+        <div class="card-title">
+          <span>เช็กลิสต์บริหารเวลาและเทคนิคทำข้อสอบกลางภาค</span>
+          <span class="badge badge-easy">40 ข้อ / 40 นาที</span>
+        </div>
+        <div class="rule-box">
+          <strong>การแบ่งเวลา (เฉลี่ยข้อละ 1 นาที):</strong> ข้อระดับง่ายและปานกลางใช้เวลาข้อละ 30–45 วินาที เพื่อเก็บเวลาไว้ทบทวนข้อระดับท้าทาย (ข้อท้ายๆ ของแต่ละบท) และตรวจทานกระดาษคำตอบอีก 5 นาทีสุดท้าย
+        </div>
+        <table class="study-table">
+          <thead>
+            <tr>
+              <th style="width:26%;">สิ่งที่ต้องเช็กก่อนตอบ</th>
+              <th>วิธีสังเกตเร็วในห้องสอบ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. ระดับภาษา (Register)</strong></td><td>ดูบริบทโจทย์ว่าเป็น <em>คุยกับเพื่อน</em> (ใช้ ก็เลย/แล้วก็) หรือ <em>ข่าว/จดหมาย/ประกาศทางการ</em> (ใช้ ดังนั้น/จึง/ทว่า/หากท่าน...)</td></tr>
+            <tr><td><strong>2. ตัดตัวเลือกภาษาแปลแข็งๆ</strong></td><td>เห็น <em>ผู้ซึ่ง / อันซึ่ง / ที่ซึ่ง / ถูกมอบรางวัล / ถูกเชิญ / ตกเป็นหมาแมว</em> ให้สงสัยไว้ก่อนเลยว่ามักเป็นตัวลวง</td></tr>
+            <tr><td><strong>3. เช็กประธานและเวลา</strong></td><td>ในบท 2 เช็กว่าไม่ได้สลับประธานหลักกับส่วนขยาย; ในบท 3 เช็กเอกพจน์/พหูพจน์ (<code>was/were</code>, <code>is/are</code>) + <code>V.3</code></td></tr>
+            <tr><td><strong>4. ไม่ปล่อยช่องว่าง</strong></td><td>ข้อสอบปรนัย 4 ตัวเลือกไม่มีหักคะแนนผิด ตรวจกระดาษคำตอบให้ครบทุกข้อ 1–40 ก่อนส่ง</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="switchMainTab('mock')">เริ่มจำลองห้องสอบจริง (40 ข้อ / 40 นาที) →</button>
+          <button class="btn btn-outline" onclick="switchMainTab('practice')">ฝึกทำทีละบทแบบไม่จับเวลา</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 2: PRACTICE MODE ==================== -->
+    <section id="panel-practice" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>โหมดฝึกทำข้อสอบคู่ขนาน (เฉลยทันที ไม่จับเวลา)</span>
+          <span id="prac-score-badge" class="badge badge-easy">ตอบถูก: 0 / 0</span>
+        </div>
+        <p style="font-size:14px; color:var(--slate); margin-bottom:12px;">
+          เลือกบทเรียนที่ต้องการฝึก ข้อสอบคู่ขนานทั้ง 40 ข้อออกตามผังข้อสอบจริงแบบข้อต่อข้อ แต่ใช้ประโยคใหม่ทั้งหมดเพื่อฝึกวิธีคิดก่อนลงสนามจริง
+        </p>
+        <div class="unit-pills" id="prac-filter-pills">
+          <button class="pill active" onclick="setPracticeFilter(0, this)">รวมทั้งหมด (40 ข้อ)</button>
+          <button class="pill" onclick="setPracticeFilter(1, this)">Unit 1 (10 ข้อ)</button>
+          <button class="pill" onclick="setPracticeFilter(2, this)">Unit 2 (10 ข้อ)</button>
+          <button class="pill" onclick="setPracticeFilter(3, this)">Unit 3 (10 ข้อ)</button>
+          <button class="pill" onclick="setPracticeFilter(4, this)">Unit 4 (10 ข้อ)</button>
+        </div>
+      </div>
+
+      <div class="card" id="prac-card">
+        <div class="q-meta">
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <strong id="prac-counter" class="heading-font" style="color:var(--crimson);">ข้อที่ 1 / 40</strong>
+            <span id="prac-unit-tag" class="badge badge-unit">Unit 1</span>
+            <span id="prac-diff-tag" class="badge badge-easy">ง่าย</span>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="resetPractice()">เริ่มชุดนี้ใหม่</button>
+        </div>
+        <div id="prac-q-text" class="q-text"></div>
+        <div id="prac-opts" class="opt-list"></div>
+        <div id="prac-exp" class="exp-box"></div>
+        <div style="display:flex; justify-content:space-between; margin-top:16px; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="prac-prev" onclick="movePractice(-1)">← ข้อก่อนหน้า</button>
+          <button class="btn btn-primary" id="prac-next" onclick="movePractice(1)">ข้อถัดไป →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 3: MOCK EXAM (40 MINS) ==================== -->
+    <section id="panel-mock" class="panel">
+      <!-- Intro Screen -->
+      <div id="mock-intro" class="card" style="text-align:center; padding:32px 24px;">
+        <h2 style="color:var(--crimson-dark); font-size:23px; margin-bottom:8px;">จำลองห้องสอบกลางภาคจริง</h2>
+        <p style="color:var(--slate); max-width:620px; margin:0 auto 18px;">
+          แบบทดสอบคู่ขนานจำนวน <strong>40 ข้อ</strong> (บทที่ 1–4 บทละ 10 ข้อ) จับเวลาจริง <strong>40 นาที</strong> คิดคะแนนเต็ม <strong>20 คะแนน</strong> (ข้อละ 0.5 คะแนน) สามารถกดข้าม ติดธงทบทวน และย้อนกลับมาแก้คำตอบได้ก่อนกดส่ง
+        </p>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:22px;">
+          <span class="badge badge-easy">ง่าย 16 ข้อ (40%)</span>
+          <span class="badge badge-med">ปานกลาง 16 ข้อ (40%)</span>
+          <span class="badge badge-hard">ท้าทาย 8 ข้อ (20%)</span>
+        </div>
+        <button class="btn btn-primary" style="padding:13px 28px; font-size:15.5px;" onclick="startMockExam()">เริ่มจับเวลาสอบ 40 นาที</button>
+      </div>
+
+      <!-- Active Exam Screen -->
+      <div id="mock-active" style="display:none;">
+        <div class="exam-bar">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="timer-badge" id="mock-timer">40:00</span>
+            <span style="font-size:14px; color:var(--slate);">ตอบแล้ว <strong id="mock-answered-count">0</strong> / 40 ข้อ</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" id="mock-flag-btn" onclick="toggleFlag()">⚑ ติดธงทวนข้อนี้</button>
+            <button class="btn btn-success btn-sm" onclick="confirmSubmitMock()">ส่งข้อสอบ</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="q-meta">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <strong id="mock-counter" class="heading-font" style="color:var(--crimson);">ข้อที่ 1 / 40</strong>
+              <span id="mock-unit-tag" class="badge badge-unit">Unit 1</span>
+              <span id="mock-diff-tag" class="badge badge-easy">ง่าย</span>
+            </div>
+            <span style="font-size:12.5px; color:var(--muted);">เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว</span>
+          </div>
+          <div id="mock-q-text" class="q-text"></div>
+          <div id="mock-opts" class="opt-list"></div>
+          <div style="display:flex; justify-content:space-between; margin-top:16px; gap:10px;">
+            <button class="btn btn-outline" id="mock-prev" onclick="moveMock(-1)">← ข้อก่อนหน้า</button>
+            <button class="btn btn-primary" id="mock-next" onclick="moveMock(1)">ข้อถัดไป →</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong class="heading-font" style="font-size:14px;">แผนผังข้อสอบ (คลิกเพื่อข้ามข้อ)</strong>
+            <span style="font-size:12px; color:var(--muted);">สีฟ้า = ตอบแล้ว • จุดส้ม = ติดธงไว้ทวน</span>
+          </div>
+          <div id="mock-nav-grid" class="nav-grid"></div>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="mock-result" style="display:none;">
+        <div class="score-hero">
+          <div style="font-size:14px; color:var(--slate); font-weight:600;">ผลการทดสอบจำลองกลางภาค (คู่ขนาน)</div>
+          <div class="score-big" id="res-score-20">0.0 / 20</div>
+          <div id="res-detail-line" style="font-size:15px; color:var(--navy); margin-top:6px;"></div>
+          <div id="res-level-badge" style="margin-top:10px;"></div>
+          <div style="margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="startMockExam()">ลองสอบจำลองอีกครั้ง</button>
+            <button class="btn btn-outline" onclick="switchMainTab('study')">กลับไปอ่านสรุปเนื้อหา</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>วิเคราะห์คะแนนรายบทเรียน</span></div>
+          <div id="res-unit-bars"></div>
+          <div id="res-advice" class="tip-box" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>ตรวจเฉลยละเอียดทั้ง 40 ข้อ</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline btn-sm" id="rev-all-btn" onclick="renderMockReview('all')">ดูทั้งหมด (40)</button>
+              <button class="btn btn-primary btn-sm" id="rev-wrong-btn" onclick="renderMockReview('wrong')">ดูเฉพาะข้อที่ผิด</button>
+            </div>
+          </div>
+          <div id="res-review-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      สื่อเตรียมความพร้อมสอบกลางภาค รายวิชา การแปลภาษาอังกฤษ 2 • โรงเรียนเขาฉกรรจ์วิทยาคม
+      &nbsp;|&nbsp; <a href="index.html">กลับหน้าหลักแอป (ถ้าเปิดจากเว็บโรงเรียน)</a>
+    </div>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+  {
+    "no": 1,
+    "unit": 1,
+    "diff": "ง่าย",
+    "q": "เมื่อต้องแปลคำเชื่อมภาษาอังกฤษเป็นภาษาไทย สิ่งใดที่นักแปลควรคำนึงถึงเป็นอันดับแรก",
+    "opts": {
+      "A": "การใช้คำราชาศัพท์ร่วมกับคำเชื่อมทุกครั้ง",
+      "B": "การแปลคำเชื่อมทุกคำให้สั้นที่สุดเพียงพยางค์เดียว",
+      "C": "บริบทของประโยคและความเหมาะสมของระดับภาษา",
+      "D": "การคงตำแหน่งคำเชื่อมไว้ตรงกลางประโยคเสมอ"
+    },
+    "ans": "C",
+    "exp": "คำเชื่อม 1 คำในภาษาอังกฤษแปลเป็นไทยได้หลายคำ ต้องพิจารณาบริบทและระดับภาษา (ทางการ/ไม่ทางการ) เป็นหลัก"
+  },
+  {
+    "no": 2,
+    "unit": 1,
+    "diff": "ง่าย",
+    "q": "ประโยค \"Tawan washed his hands and sat down for dinner.\" ข้อใดแปลคำเชื่อม \"and\" ได้เป็นธรรมชาติที่สุด",
+    "opts": {
+      "A": "ตะวันล้างมือแล้วก็นั่งลงกินข้าวเย็น",
+      "B": "ตะวันล้างมือหรือนั่งลงกินข้าวเย็น",
+      "C": "ตะวันล้างมือทว่านั่งลงกินข้าวเย็น",
+      "D": "ตะวันล้างมือของเขา และตะวันก็นั่งลงสำหรับมื้อเย็น"
+    },
+    "ans": "A",
+    "exp": "เหตุการณ์ที่เกิดตามลำดับเวลาในภาษาพูดนิยมแปล and ว่า 'แล้วก็' เพื่อความลื่นไหล"
+  },
+  {
+    "no": 3,
+    "unit": 1,
+    "diff": "ง่าย",
+    "q": "ประโยค \"Would you prefer orange juice or iced green tea?\" คำเชื่อม \"or\" ควรแปลว่าอย่างไร",
+    "opts": {
+      "A": "ดังนั้น",
+      "B": "แต่ก็",
+      "C": "มิฉะนั้น",
+      "D": "หรือ"
+    },
+    "ans": "D",
+    "exp": "ประโยคถามความต้องการระหว่าง 2 ตัวเลือก แปล or ว่า 'หรือ'"
+  },
+  {
+    "no": 4,
+    "unit": 1,
+    "diff": "ง่าย",
+    "q": "ประโยคคุยกับเพื่อน \"The traffic was terrible, so I arrived late.\" คำแปลใดเหมาะกับภาษาพูดมากที่สุด",
+    "opts": {
+      "A": "รถติดหนักมาก ฉันก็เลยมาสาย",
+      "B": "รถติดหนักมาก ทว่าฉันมาสาย",
+      "C": "รถติดหนักมาก มิฉะนั้นฉันจะมาสาย",
+      "D": "การจราจรเลวร้าย อนึ่ง ฉันจึงมาถึงสาย"
+    },
+    "ans": "A",
+    "exp": "ในการสนทนาทั่วไปกับเพื่อน การแปล so ว่า 'ก็เลย' ฟังดูเป็นธรรมชาติที่สุด"
+  },
+  {
+    "no": 5,
+    "unit": 1,
+    "diff": "ปานกลาง",
+    "q": "ในบทความเชิงวรรณกรรมประโยคหนึ่งมีคำว่า \"but\" เชื่อมความขัดแย้ง ข้อใดให้ระดับภาษาที่สละสลวยและเป็นทางการที่สุด",
+    "opts": {
+      "A": "แถมยัง",
+      "B": "ไม่งั้น",
+      "C": "ทว่า",
+      "D": "แต่แบบว่า"
+    },
+    "ans": "C",
+    "exp": "'ทว่า' เป็นคำเชื่อมแสดงความขัดแย้งระดับทางการและวรรณกรรม"
+  },
+  {
+    "no": 6,
+    "unit": 1,
+    "diff": "ปานกลาง",
+    "q": "ประโยค \"Charge your phone now, or the battery will die during the trip.\" ข้อใดแปลได้ชัดเจนที่สุด",
+    "opts": {
+      "A": "ชาร์จโทรศัพท์เดี๋ยวนี้ จึงทำให้แบตเตอรี่หมดระหว่างเดินทาง",
+      "B": "ชาร์จโทรศัพท์เดี๋ยวนี้ มิฉะนั้นแบตเตอรี่จะหมดระหว่างเดินทาง",
+      "C": "ชาร์จโทรศัพท์เดี๋ยวนี้ แต่แบตเตอรี่จะหมดระหว่างเดินทาง",
+      "D": "ชาร์จโทรศัพท์ตอนนี้ หรือแบตเตอรี่จะตายระหว่างเดินทาง"
+    },
+    "ans": "B",
+    "exp": "or ในประโยคเตือน/บังคับเลือกควรแปลว่า 'มิฉะนั้น' (หรือ 'ไม่งั้น') และแปล battery will die ว่า 'แบตเตอรี่จะหมด'"
+  },
+  {
+    "no": 7,
+    "unit": 1,
+    "diff": "ปานกลาง",
+    "q": "ประโยคในรายงานประจำปี \"Electricity demand increased sharply, so the agency launched an energy-saving campaign.\" ข้อใดแปล \"so\" ได้ตรงระดับภาษาทางการมากที่สุด",
+    "opts": {
+      "A": "ความต้องการใช้ไฟฟ้าเพิ่มขึ้นอย่างรวดเร็ว ทว่าหน่วยงานได้จัดโครงการประหยัดพลังงาน",
+      "B": "ความต้องการใช้ไฟฟ้าพุ่งสูง หน่วยงานก็เลยจัดแคมเปญประหยัดไฟ",
+      "C": "ความต้องการใช้ไฟฟ้าเพิ่มขึ้นอย่างรวดเร็ว หน่วยงานจึงจัดทำโครงการประหยัดพลังงาน",
+      "D": "ความต้องการใช้ไฟฟ้าเพิ่มขึ้นอย่างรวดเร็ว มิฉะนั้นหน่วยงานจะจัดโครงการประหยัดพลังงาน"
+    },
+    "ans": "C",
+    "exp": "รายงานประจำปีเป็นเอกสารทางการ การใช้ 'จึง' หรือ 'ดังนั้น...จึง' ให้ความกระชับและสุภาพเหมาะสม"
+  },
+  {
+    "no": 8,
+    "unit": 1,
+    "diff": "ปานกลาง",
+    "q": "ประโยค \"The math problem was difficult, but Mali solved it on her own.\" ข้อใดแปลได้ตรงอารมณ์ความพยายามที่สุด",
+    "opts": {
+      "A": "โจทย์คณิตศาสตร์ยาก ดังนั้นมะลิแก้ไม่ได้",
+      "B": "โจทย์คณิตศาสตร์ข้อนี้ยาก แต่มะลิก็แก้ได้ด้วยตัวเอง",
+      "C": "โจทย์คณิตศาสตร์ยาก และมะลิแก้ด้วยตัวเอง",
+      "D": "โจทย์คณิตศาสตร์ยาก หรือมะลิก็แก้ได้เอง"
+    },
+    "ans": "B",
+    "exp": "โครงสร้าง 'แต่...ก็' ช่วยขับเน้นว่าแม้จะมีอุปสรรคแต่ก็สามารถทำได้สำเร็จ"
+  },
+  {
+    "no": 9,
+    "unit": 1,
+    "diff": "ท้าทาย",
+    "q": "ประโยค \"Close the door and keep the room quiet.\" ข้อใดใช้เทคนิคการละคำเชื่อมได้เป็นธรรมชาติที่สุด",
+    "opts": {
+      "A": "ปิดประตูหรือทำให้ห้องเงียบ",
+      "B": "ปิดประตู ทว่าทำให้ห้องเงียบ",
+      "C": "ปิดประตูและเก็บรักษาห้องให้เงียบ",
+      "D": "ปิดประตูไว้ ห้องจะได้เงียบๆ"
+    },
+    "ans": "D",
+    "exp": "การละคำว่า 'และ' แล้วเชื่อมด้วยความหมายต่อเนื่องในภาษาไทย ('ปิดประตูไว้ ห้องจะได้เงียบๆ') ทำให้ประโยคเป็นธรรมชาติ ไม่ฟุ่มเฟือย"
+  },
+  {
+    "no": 10,
+    "unit": 1,
+    "diff": "ท้าทาย",
+    "q": "ประโยค \"The café is tucked in a quiet alley, but its pastries are fresh and draw customers from across town.\" ข้อใดแปลได้ครบถ้วนและสละสลวยที่สุด",
+    "opts": {
+      "A": "แม้ว่าร้านกาแฟจะซ่อนตัวอยู่ในซอยเงียบๆ แต่ขนมอบก็สดใหม่และดึงดูดลูกค้าจากทั่วเมือง",
+      "B": "ร้านกาแฟอยู่ในซอยเงียบ ดังนั้นขนมอบสด หรือดึงดูดลูกค้าทั่วเมือง",
+      "C": "ร้านกาแฟอยู่ในซอยเงียบๆ แต่ว่านะ ขนมมันสดมากแถมคนก็มาเพียบเลย",
+      "D": "ร้านกาแฟอยู่ในซอยเงียบ และขนมอบสด แต่ดึงดูดลูกค้าจากทั่วเมือง"
+    },
+    "ans": "A",
+    "exp": "ข้อ B ถ่ายทอดทั้งความขัดแย้ง (but -> แม้...แต่...ก็) และความคล้อยตาม (and -> และ) ด้วยถ้อยคำสละสลวยตรงระดับภาษา"
+  },
+  {
+    "no": 11,
+    "unit": 2,
+    "diff": "ง่าย",
+    "q": "หากแปลประโยค \"The girl who sings on stage is my cousin.\" ว่า \"เด็กหญิงผู้ซึ่งร้องเพลงบนเวทีคือลูกพี่ลูกน้องของฉัน\" จุดใดควรปรับปรุงเพื่อให้ภาษาไทยลื่นไหลขึ้น",
+    "opts": {
+      "A": "ตัดคำว่า 'บนเวที' ออกจากประโยค",
+      "B": "ย้ายคำว่า 'ลูกพี่ลูกน้อง' ไปไว้ต้นประโยค",
+      "C": "เปลี่ยนคำว่า 'ผู้ซึ่ง' เป็นคำว่า 'ที่' เพื่อไม่ให้ฟังดูแข็งทื่อ",
+      "D": "เปลี่ยนคำว่า 'เด็กหญิง' เป็น 'สตรี'"
+    },
+    "ans": "C",
+    "exp": "ควรเลี่ยงคำแปลตรงตัวว่า 'ผู้ซึ่ง' แล้วใช้ 'ที่' รวบประโยคแทน ('เด็กหญิงที่ร้องเพลงบนเวที...')"
+  },
+  {
+    "no": 12,
+    "unit": 2,
+    "diff": "ง่าย",
+    "q": "ประโยค \"The engineer who designed this solar roof won an award.\" ข้อใดแปลได้เป็นธรรมชาติที่สุด",
+    "opts": {
+      "A": "วิศวกรที่ซึ่งออกแบบหลังคาโซลาร์นี้ได้รับรางวัล",
+      "B": "วิศวกรอันซึ่งออกแบบหลังคาโซลาร์นี้ได้รับรางวัล",
+      "C": "วิศวกรผู้ซึ่งออกแบบหลังคาโซลาร์นี้ได้ชนะรางวัล",
+      "D": "วิศวกรที่ออกแบบหลังคาโซลาร์เซลล์นี้ได้รับรางวัล"
+    },
+    "ans": "D",
+    "exp": "ใช้คำว่า 'ที่' รวบส่วนขยายบุคคลให้กระชับและเป็นธรรมชาติ"
+  },
+  {
+    "no": 13,
+    "unit": 2,
+    "diff": "ง่าย",
+    "q": "ประโยค \"The dictionary that sits on the teacher's table is very thick.\" ข้อใดแปลได้ถูกต้องที่สุด",
+    "opts": {
+      "A": "พจนานุกรมที่ซึ่งนั่งบนโต๊ะครูหนามาก",
+      "B": "พจนานุกรมที่วางอยู่บนโต๊ะครูหนามาก",
+      "C": "พจนานุกรมอันซึ่งนั่งอยู่บนโต๊ะครูหนามาก",
+      "D": "พจนานุกรมผู้ซึ่งอยู่บนโต๊ะครูหนามาก"
+    },
+    "ans": "B",
+    "exp": "ใช้ 'ที่' รวบประโยคขยายสิ่งของ และแปล sits ตามบริบทสิ่งของว่า 'วางอยู่' ไม่แปลว่า 'นั่ง'"
+  },
+  {
+    "no": 14,
+    "unit": 2,
+    "diff": "ง่าย",
+    "q": "ประโยค \"This is the park where local people jog every morning.\" ข้อใดแปลได้กระชับและเป็นธรรมชาติที่สุด",
+    "opts": {
+      "A": "นี่คือสวนสาธารณะอันซึ่งคนท้องถิ่นวิ่งที่ไหนทุกเช้า",
+      "B": "นี่คือสวนสาธารณะซึ่งเป็นสถานที่ที่ซึ่งคนวิ่งทุกเช้า",
+      "C": "นี่คือสวนสาธารณะที่คนในพื้นที่มาวิ่งออกกำลังกายทุกเช้า",
+      "D": "นี่คือสวนสาธารณะที่ซึ่งคนท้องถิ่นวิ่งออกกำลังกายทุกเช้า"
+    },
+    "ans": "C",
+    "exp": "แปล where เป็น 'ที่' ได้เลย โดยไม่ต้องใส่ 'ที่ซึ่ง' ให้ฟุ่มเฟือย"
+  },
+  {
+    "no": 15,
+    "unit": 2,
+    "diff": "ปานกลาง",
+    "q": "ข้อใดคือหลักการใช้คำว่า \"ที่\" กับ \"ซึ่ง\" ในการแปล Relative Clauses ที่ถูกต้อง",
+    "opts": {
+      "A": "ใช้ 'ที่' เพื่อรวบประโยคขยายสั้นๆ และใช้ 'ซึ่ง' เมื่อส่วนขยายยาวมากหรือขยายทั้งประโยค",
+      "B": "ใช้ 'ที่' กับคนเท่านั้น และใช้ 'ซึ่ง' กับสิ่งของเท่านั้น",
+      "C": "ใช้ 'ซึ่ง' ในทุกประโยคที่มีความยาวไม่เกิน 5 คำ",
+      "D": "ต้องใช้ 'ที่ซึ่ง' คู่กันเสมอเพื่อให้ถูกต้องตามหลักภาษา"
+    },
+    "ans": "A",
+    "exp": "'ที่' ใช้รวบส่วนขยายทั่วไปให้กระชับ ส่วน 'ซึ่ง' ใช้แยกประโยคขยายที่ยาวหรือขยายความทั้งประโยค"
+  },
+  {
+    "no": 16,
+    "unit": 2,
+    "diff": "ปานกลาง",
+    "q": "ประโยค \"Our class raised 10,000 baht for charity, which made our advisor very proud.\" คำใดควรเติมในช่องว่าง \"ห้องของเราเรี่ยไรเงินบริจาคได้ 10,000 บาท ______ ทำให้ครูที่ปรึกษาภูมิใจมาก\"",
+    "opts": {
+      "A": "ที่",
+      "B": "ผู้",
+      "C": "อัน",
+      "D": "ซึ่ง"
+    },
+    "ans": "D",
+    "exp": ", which ขยายเหตุการณ์ทั้งหมดข้างหน้า จึงต้องเชื่อมด้วยคำว่า 'ซึ่ง'"
+  },
+  {
+    "no": 17,
+    "unit": 2,
+    "diff": "ปานกลาง",
+    "q": "ประโยค \"Applicants who pass the written test will be invited to an interview.\" ข้อใดแปลได้ชัดเจนที่สุด",
+    "opts": {
+      "A": "การสัมภาษณ์จะเชิญผู้สมัครอันซึ่งผ่านข้อเขียน",
+      "B": "ผู้สมัครที่สอบผ่านข้อเขียนจะได้รับเชิญให้เข้าสัมภาษณ์",
+      "C": "ข้อเขียนที่ผู้สมัครสอบผ่านจะได้รับเชิญไปสัมภาษณ์",
+      "D": "ผู้สมัครผู้ซึ่งผ่านการทดสอบเขียนจะถูกเชิญไปสัมภาษณ์"
+    },
+    "ans": "B",
+    "exp": "ข้อ A รวบส่วนขยายด้วย 'ที่' อย่างถูกต้อง และแปล will be invited ด้วยภาษาเชิงบวกว่า 'จะได้รับเชิญ'"
+  },
+  {
+    "no": 18,
+    "unit": 2,
+    "diff": "ปานกลาง",
+    "skill": "Back-to-Front",
+    "q": "กลุ่มคำ \"the rare orchids that grow in the northern mountains\" ควรเรียบเรียงคำแปลภาษาไทยอย่างไรให้ถูกต้องตามหลักคำนามหลักและส่วนขยาย",
+    "opts": {
+      "A": "กล้วยไม้หายากอันซึ่งภูเขาภาคเหนือปลูกไว้",
+      "B": "กล้วยไม้หายากที่เติบโตอยู่บนภูเขาทางภาคเหนือ",
+      "C": "การเติบโตบนภูเขาภาคเหนืออันซึ่งเป็นกล้วยไม้",
+      "D": "ภูเขาทางภาคเหนือที่เติบโตในกล้วยไม้หายาก"
+    },
+    "ans": "B",
+    "exp": "แปลคำนามหลัก 'กล้วยไม้หายาก' แล้วเชื่อมด้วยส่วนขยาย 'ที่เติบโตอยู่บนภูเขาทางภาคเหนือ' อย่างถูกต้อง"
+  },
+  {
+    "no": 19,
+    "unit": 2,
+    "diff": "ท้าทาย",
+    "q": "ประโยค \"The recycling program that the student council launched last semester has reduced campus waste significantly.\" ข้อใดแปลได้ถูกต้องและเป็นธรรมชาติที่สุด",
+    "opts": {
+      "A": "โครงการรีไซเคิลที่สภานักเรียนริเริ่มขึ้นเมื่อภาคเรียนที่แล้วช่วยลดปริมาณขยะในโรงเรียนได้อย่างมาก",
+      "B": "โครงการรีไซเคิลอันซึ่งสภานักเรียนได้ปล่อยตัวเมื่อเทอมก่อนลดขยะในวิทยาเขต",
+      "C": "ขยะในโรงเรียนที่ซึ่งโครงการรีไซเคิลลดลงเมื่อภาคเรียนก่อนมาจากสภานักเรียน",
+      "D": "สภานักเรียนที่เปิดตัวโครงการรีไซเคิลเมื่อเทอมก่อนได้ลดขยะอย่างมาก"
+    },
+    "ans": "A",
+    "exp": "ข้อ C คงประธานหลัก 'โครงการรีไซเคิล' รวบส่วนขยายด้วย 'ที่' และเลือกใช้คำว่า 'ริเริ่มขึ้น / ช่วยลดปริมาณขยะ' ได้สละสลวย"
+  },
+  {
+    "no": 20,
+    "unit": 2,
+    "diff": "ท้าทาย",
+    "q": "ข้อใดแปลประโยค \"The small village where the famous writer spent his childhood is now a quiet cultural museum.\" ได้ดีที่สุด",
+    "opts": {
+      "A": "หมู่บ้านเล็กๆ ซึ่งเป็นสถานที่ที่นักเขียนดังอยู่ตอนเด็กถูกเป็นพิพิธภัณฑ์",
+      "B": "หมู่บ้านเล็กที่ซึ่งนักเขียนดังใช้จ่ายวัยเด็กตอนนี้คือพิพิธภัณฑ์",
+      "C": "หมู่บ้านเล็กๆ ที่นักเขียนชื่อดังเคยใช้ชีวิตในวัยเด็ก ปัจจุบันกลายเป็นพิพิธภัณฑ์วัฒนธรรมอันเงียบสงบ",
+      "D": "นักเขียนดังใช้ชีวิตวัยเด็กในหมู่บ้านอันซึ่งกลายเป็นพิพิธภัณฑ์"
+    },
+    "ans": "C",
+    "exp": "ข้อ D แปล where เป็น 'ที่' อย่างกระชับ แปล spent his childhood ว่า 'ใช้ชีวิตในวัยเด็ก' และเรียบเรียงภาษาไทยได้สละสลวยที่สุด"
+  },
+  {
+    "no": 21,
+    "unit": 3,
+    "diff": "ง่าย",
+    "q": "ข้อใดเติมคำลงในประโยค Passive Voice \"The invitation card ______ printed last Tuesday.\" ได้ถูกต้อง",
+    "opts": {
+      "A": "were",
+      "B": "is",
+      "C": "be",
+      "D": "was"
+    },
+    "ans": "D",
+    "exp": "ประธานเอกพจน์ (The invitation card) + อดีต (last Tuesday) ต้องใช้ was + V.3 (printed)"
+  },
+  {
+    "no": 22,
+    "unit": 3,
+    "diff": "ง่าย",
+    "q": "เหตุใดประโยค \"She was invited to the royal banquet.\" จึงไม่ควรแปลว่า \"เธอถูกเชิญไปงานเลี้ยง\"",
+    "opts": {
+      "A": "เพราะคำว่า 'ถูก' ใช้กับคำกริยาช่อง 3 ไม่ได้",
+      "B": "เพราะการได้รับเชิญเป็นเรื่องเชิงบวกและเป็นเกียรติ ในภาษาไทยควรใช้คำว่า 'ได้รับเชิญ' แทน 'ถูกเชิญ'",
+      "C": "เพราะประโยคนี้ต้องแปลแบบละประธานเท่านั้น",
+      "D": "เพราะประโยคนี้เป็น Active Voice ไม่ใช่ Passive Voice"
+    },
+    "ans": "B",
+    "exp": "คำว่า 'ถูก' ในภาษาไทยมักสื่อความหมายแง่ลบ เรื่องดีหรือเรื่องที่เป็นเกียรติควรแปลว่า 'ได้รับ / ได้รับการ'"
+  },
+  {
+    "no": 23,
+    "unit": 3,
+    "diff": "ง่าย",
+    "q": "ประโยค \"Several houses were damaged during the heavy storm.\" ข้อใดแปลได้เหมาะสมที่สุด",
+    "opts": {
+      "A": "บ้านหลายหลังได้รับความเสียหาย / ถูกพายุพัดพังเสียหายระหว่างพายุฝนฟ้าคะนอง",
+      "B": "บ้านหลายหลังทำลายพายุหนัก",
+      "C": "บ้านหลายหลังได้รับความพายุเสียหาย",
+      "D": "บ้านหลายหลังได้รับการดูแลจากพายุ"
+    },
+    "ans": "A",
+    "exp": "ความเสียหายจากพายุเป็นเรื่องแง่ลบ การแปลว่า 'ได้รับความเสียหาย' หรือ 'ถูกพายุพัดพังเสียหาย' สื่อความถูกต้องตามธรรมชาติภาษาไทย"
+  },
+  {
+    "no": 24,
+    "unit": 3,
+    "diff": "ง่าย",
+    "q": "ประโยค \"The research proposal was approved by the university board.\" ข้อใดแปลได้เหมาะสมกับบริบททางการมากที่สุด",
+    "opts": {
+      "A": "ข้อเสนอการวิจัยอนุมัติคณะกรรมการมหาวิทยาลัย",
+      "B": "ข้อเสนอการวิจัยถูกอนุมัติโดยบอร์ด",
+      "C": "ข้อเสนอการวิจัยโดนอนุมัติแล้ว",
+      "D": "ข้อเสนอโครงการวิจัยได้รับการอนุมัติจากคณะกรรมการมหาวิทยาลัย"
+    },
+    "ans": "D",
+    "exp": "การอนุมัติเป็นความหมายแง่บวกและเป็นทางการ จึงใช้ 'ได้รับการอนุมัติ'"
+  },
+  {
+    "no": 25,
+    "unit": 3,
+    "diff": "ปานกลาง",
+    "q": "ข้อใดเขียนโครงสร้าง Passive Voice ได้ถูกต้องตามหลักไวยากรณ์ (พหูพจน์ + ปัจจุบัน)",
+    "opts": {
+      "A": "Fresh vegetables are delivered to this market every morning.",
+      "B": "Fresh vegetables were deliver to this market every morning.",
+      "C": "Fresh vegetables are delivering to this market every morning.",
+      "D": "Fresh vegetables is delivered to this market every morning."
+    },
+    "ans": "A",
+    "exp": "ประธานพหูพจน์ (Fresh vegetables) + ปัจจุบัน (every morning) ใช้ are + V.3 (delivered)"
+  },
+  {
+    "no": 26,
+    "unit": 3,
+    "diff": "ปานกลาง",
+    "q": "ประโยค \"Thai silk is produced mainly in the northeastern region.\" ข้อใดแปลได้เป็นธรรมชาติที่สุด",
+    "opts": {
+      "A": "ผ้าไหมไทยโดนผลิตขึ้นในภาคตะวันออกเฉียงเหนือ",
+      "B": "ผ้าไหมไทยถูกผลิตโดยผู้คนในภาคตะวันออกเฉียงเหนือ",
+      "C": "ผ้าไหมไทยส่วนใหญ่ผลิตในภาคตะวันออกเฉียงเหนือ",
+      "D": "ภาคตะวันออกเฉียงเหนือถูกผลิตเป็นผ้าไหมไทย"
+    },
+    "ans": "C",
+    "exp": "ข้อความกล่าวถึงข้อเท็จจริงทั่วไป ภาษาไทยนิยมละคำว่า 'ถูก' แล้วแปลตรงๆ ว่า 'ส่วนใหญ่ผลิตใน...'"
+  },
+  {
+    "no": 27,
+    "unit": 3,
+    "diff": "ปานกลาง",
+    "q": "ประโยค \"The championship trophy was lifted by the team captain.\" หากใช้วิธีสลับโครงสร้างเป็น Active Voice ข้อใดแปลได้สละสลวยที่สุด",
+    "opts": {
+      "A": "กัปตันทีมถูกถ้วยรางวัลยกขึ้น",
+      "B": "ถ้วยแชมป์ถูกยกขึ้นโดยกัปตันทีม",
+      "C": "กัปตันทีมชูถ้วยรางวัลชนะเลิศขึ้น",
+      "D": "ถ้วยแชมป์โดนกัปตันทีมยก"
+    },
+    "ans": "C",
+    "exp": "สลับให้ผู้กระทำ (กัปตันทีม) เป็นประธานของประโยคในภาษาไทย ทำให้ประโยคมีพลังและเป็นธรรมชาติกว่า 'ถ้วยถูกยกโดย...'"
+  },
+  {
+    "no": 28,
+    "unit": 3,
+    "diff": "ปานกลาง",
+    "q": "ป้ายประกาศในห้องสมุดเขียนว่า \"Borrowed books must be returned within seven days.\" ข้อใดแปลได้เหมาะสมที่สุด",
+    "opts": {
+      "A": "หนังสือโดนยืมต้องโดนคืนภายในเจ็ดวัน",
+      "B": "กรุณานำหนังสือที่ยืมไปมาส่งคืนภายใน 7 วัน",
+      "C": "หนังสือที่ถูกยืมต้องถูกคืนในเจ็ดวัน",
+      "D": "หนังสือได้รับการยืมและได้รับการคืนเจ็ดวัน"
+    },
+    "ans": "B",
+    "exp": "ป้ายประกาศข้อบังคับในภาษาไทยนิยมแปลเป็นคำขอความร่วมมือหรือข้อปฏิบัติโดยตรง เช่น 'กรุณานำ...มาส่งคืนภายใน 7 วัน'"
+  },
+  {
+    "no": 29,
+    "unit": 3,
+    "diff": "ท้าทาย",
+    "q": "ประโยค \"All passengers were notified that the flight had been delayed.\" ข้อใดแปลได้สุภาพ เป็นทางการ และเป็นธรรมชาติที่สุด",
+    "opts": {
+      "A": "ผู้โดยสารทุกคนโดนแจ้งว่าเที่ยวบินได้รับการช้า",
+      "B": "ผู้โดยสารทุกคนถูกบอกโดยพนักงานว่าเครื่องบินถูกช้า",
+      "C": "เที่ยวบินแจ้งผู้โดยสารทุกคนให้ล่าช้าออกไป",
+      "D": "ผู้โดยสารทุกคนได้รับแจ้งว่าเที่ยวบินล่าช้ากว่ากำหนด"
+    },
+    "ans": "D",
+    "exp": "were notified แปลในบริบททางการว่า 'ได้รับแจ้ง' และ had been delayed แปลอย่างเป็นธรรมชาติว่า 'ล่าช้ากว่ากำหนด'"
+  },
+  {
+    "no": 30,
+    "unit": 3,
+    "diff": "ท้าทาย",
+    "q": "ประโยคข่าว \"The new public library was inaugurated by the school director this morning.\" ข้อใดแปลเป็นภาษาข่าวได้ดีที่สุด",
+    "opts": {
+      "A": "ผู้อำนวยการโรงเรียนเป็นประธานในพิธีเปิดห้องสมุดแห่งใหม่เมื่อเช้านี้",
+      "B": "ห้องสมุดใหม่ถูกเปิดโดยผู้อำนวยการโรงเรียนเมื่อเช้านี้",
+      "C": "ห้องสมุดแห่งใหม่โดนผู้อำนวยการเปิดเมื่อเช้านี้",
+      "D": "ผู้อำนวยการโรงเรียนถูกเปิดห้องสมุดใหม่เมื่อเช้านี้"
+    },
+    "ans": "A",
+    "exp": "การสลับเป็น Active Voice ว่า 'ผู้อำนวยการโรงเรียนเป็นประธานในพิธีเปิด...' สละสลวยและตรงตามขนบภาษาข่าวไทย"
+  },
+  {
+    "no": 31,
+    "unit": 4,
+    "diff": "ง่าย",
+    "q": "งานแปลประเภทใดเหมาะสมที่สุดกับการใช้การแปลแบบ Word-for-Word มากกว่า Sense-for-Sense",
+    "opts": {
+      "A": "บทสนทนาในภาพยนตร์ตลก",
+      "B": "เอกสารข้อกำหนดทางกฎหมายหรือคู่มือเทคนิคที่ต้องเคร่งครัดคำศัพท์",
+      "C": "สำนวนสุภาษิตในนิทาน",
+      "D": "คำขวัญโฆษณาสินค้า"
+    },
+    "ans": "B",
+    "exp": "Word-for-Word เหมาะกับเอกสารที่ต้องการความแม่นยำตรงคำศัพท์ เช่น กฎหมายและคู่มือเทคนิค ส่วนสื่อทั่วไปเน้น Sense-for-Sense"
+  },
+  {
+    "no": 32,
+    "unit": 4,
+    "diff": "ง่าย",
+    "q": "ข้อใดคือข้อผิดพลาดที่พบบ่อยที่สุดในการแปลสำนวนภาษาอังกฤษ (Idioms)",
+    "opts": {
+      "A": "การอ่านบริบทแวดล้อมก่อนแปล",
+      "B": "การแปลเอาความหมายแฝงแทนความหมายตามตัวอักษร",
+      "C": "การเลือกใช้สำนวนไทยที่มีความหมายตรงกัน",
+      "D": "การแปลตรงตัวทุกคำจนทำให้ผู้อ่านไม่เข้าใจความหมายที่แท้จริง"
+    },
+    "ans": "D",
+    "exp": "การแปลสำนวนแบบตรงตัวทุกคำจะทำให้ความหมายเพี้ยนและผู้อ่านไม่เข้าใจสารที่ผู้เขียนต้องการสื่อ"
+  },
+  {
+    "no": 33,
+    "unit": 4,
+    "diff": "ง่าย",
+    "q": "ประโยค \"Fixing this bike is a piece of cake for Uncle Somchai.\" ข้อใดแปลได้ตรงความหมายที่สุด",
+    "opts": {
+      "A": "การซ่อมจักรยานคันนี้เป็นเรื่องง่ายมากสำหรับลุงสมชาย",
+      "B": "การซ่อมจักรยานคันนี้ยากมากสำหรับลุงสมชาย",
+      "C": "ลุงสมชายแบ่งเค้กให้ช่างซ่อมจักรยาน",
+      "D": "การซ่อมจักรยานคันนี้ต้องกินเค้กกับลุงสมชาย"
+    },
+    "ans": "A",
+    "exp": "a piece of cake แปลเอาความว่า 'เรื่องง่ายมาก / ง่ายเหมือนปอกกล้วยเข้าปาก'"
+  },
+  {
+    "no": 34,
+    "unit": 4,
+    "diff": "ง่าย",
+    "q": "ประโยค \"Nurses look after patients day and night.\" คำว่า \"look after\" แปลว่าอะไร",
+    "opts": {
+      "A": "สืบสวนหาความจริง",
+      "B": "ดูแลเอาใจใส่",
+      "C": "เดินตามไปดู",
+      "D": "มองไปด้านหลัง"
+    },
+    "ans": "B",
+    "exp": "look after แปลว่า 'ดูแลเอาใจใส่'"
+  },
+  {
+    "no": 35,
+    "unit": 4,
+    "diff": "ปานกลาง",
+    "q": "ประโยค \"I spent all my allowance on books, so I'm completely broke now.\" ข้อใดแปลได้ถูกต้องตามความหมายแฝง",
+    "opts": {
+      "A": "ฉันใช้เงินค่าขนมซื้อหนังสือจนหมด ตอนนี้เลยถังแตกแล้ว",
+      "B": "ฉันซื้อหนังสือจนทำเงินพังหมดแล้ว",
+      "C": "ฉันใช้เงินซื้อหนังสือหมดแล้ว ตอนนี้ฉันเลยตัวแตก",
+      "D": "ฉันซื้อหนังสือจนตอนนี้รู้สึกเหนื่อยมาก"
+    },
+    "ans": "A",
+    "exp": "completely broke หมายถึง 'ถังแตก / ไม่มีเงินเหลือแล้ว'"
+  },
+  {
+    "no": 36,
+    "unit": 4,
+    "diff": "ปานกลาง",
+    "q": "ข้อใดสรุปลักษณะสำคัญของกริยาวลี (Phrasal Verbs) เช่น \"turn on\", \"turn off\", \"turn down\" ได้ถูกต้องที่สุด",
+    "opts": {
+      "A": "ทุกคำมีความหมายเหมือนคำว่า turn (หมุน) เพียงอย่างเดียว",
+      "B": "ใช้ได้เฉพาะในประโยคคำถามเท่านั้น",
+      "C": "สามารถตัดบุพบทข้างหลังออกได้โดยความหมายไม่เปลี่ยน",
+      "D": "เมื่อเปลี่ยนคำบุพบทที่ตามหลังกริยาตัวเดิม ความหมายจะเปลี่ยนไป จึงต้องแปลตามบริบท"
+    },
+    "ans": "D",
+    "exp": "turn on (เปิด), turn off (ปิด), turn down (ปฏิเสธ/หรี่เสียง) — บุพบทเปลี่ยน ความหมายเปลี่ยนทันที"
+  },
+  {
+    "no": 37,
+    "unit": 4,
+    "diff": "ปานกลาง",
+    "q": "เพื่อนส่งข้อความก่อนคุณขึ้นแสดงละครเวทีว่า \"Break a leg tonight!\" ข้อความนี้แปลว่าอะไร",
+    "opts": {
+      "A": "คืนนี้ระวังหกล้มขาหักนะ!",
+      "B": "คืนนี้รีบวิ่งออกจากเวทีนะ!",
+      "C": "คืนนี้ขอให้โชคดีนะ / สู้ๆ นะ!",
+      "D": "คืนนี้หยุดพักผ่อนเถอะนะ!"
+    },
+    "ans": "C",
+    "exp": "Break a leg! เป็นสำนวนอวยพรให้โชคดีก่อนการแสดงหรือการแข่งขัน"
+  },
+  {
+    "no": 38,
+    "unit": 4,
+    "diff": "ปานกลาง",
+    "q": "ประโยค \"Suda stayed home today because she felt under the weather.\" ข้อใดแปลได้ตรงความหมายที่สุด",
+    "opts": {
+      "A": "สุดาอยู่บ้านวันนี้เพราะกำลังดูพยากรณ์อากาศ",
+      "B": "สุดาพักอยู่บ้านวันนี้เพราะเธอรู้สึกไม่ค่อยสบาย",
+      "C": "สุดาอยู่บ้านวันนี้เพราะเธอกลัวฝนตก",
+      "D": "สุดาอยู่บ้านวันนี้เพราะอากาศร้อนเกินไป"
+    },
+    "ans": "B",
+    "exp": "under the weather แปลว่า 'ไม่สบาย / รู้สึกครั่นเนื้อครั่นตัว'"
+  },
+  {
+    "no": 39,
+    "unit": 4,
+    "diff": "ท้าทาย",
+    "q": "ประโยคในอีเมลธุรกิจ \"Thank you for your prompt response regarding our inquiry.\" ข้อใดแปลได้ตรงระดับภาษาทางการมากที่สุด",
+    "opts": {
+      "A": "ขอบใจมากนะที่รีบตอบเรื่องที่เราถามไป",
+      "B": "ขอบคุณสำหรับการตอบกลับอย่างรวดเร็วเกี่ยวกับคำถามของเรานะจ๊ะ",
+      "C": "ขอบคุณเพื่อคำตอบที่พร้อมของท่านต่อการสืบสวนของเรา",
+      "D": "ขอขอบคุณสำหรับการตอบกลับอย่างรวดเร็วเกี่ยวกับข้อสอบถามของทางเรา"
+    },
+    "ans": "D",
+    "exp": "อีเมลธุรกิจต้องใช้ภาษาระดับทางการที่สุภาพและเป็นธรรมชาติ ('ขอขอบคุณสำหรับการตอบกลับอย่างรวดเร็วเกี่ยวกับข้อสอบถามของทางเรา')"
+  },
+  {
+    "no": 40,
+    "unit": 4,
+    "diff": "ท้าทาย",
+    "q": "ประโยค \"Although it was raining cats and dogs, the runners refused to give up.\" ข้อใดแปลแบบ Sense-for-Sense ได้ดีที่สุด",
+    "opts": {
+      "A": "แม้ว่าจะมีสัตว์ตกจากฟ้า นักวิ่งก็ไม่ยอมส่งมอบ",
+      "B": "แม้ว่าอากาศจะดีมาก นักวิ่งก็ยังยอมแพ้",
+      "C": "แม้ว่าฝนจะตกหนักมาก แต่นักวิ่งก็ไม่ยอมแพ้",
+      "D": "แม้ว่าฝนจะตกเป็นหมาและแมว แต่นักวิ่งก็ปฏิเสธที่จะให้ขึ้น"
+    },
+    "ans": "C",
+    "exp": "raining cats and dogs = ฝนตกหนักมาก และ refused to give up = ไม่ยอมแพ้"
+  }
+];
+
+    const UNIT_NAMES = {
+      1: "Unit 1: Conjunctions",
+      2: "Unit 2: Relative Clauses",
+      3: "Unit 3: Passive Voice",
+      4: "Unit 4: Sense-for-Sense"
+    };
+
+    function diffClass(diff) {
+      if (diff === "ง่าย") return "badge-easy";
+      if (diff === "ปานกลาง") return "badge-med";
+      return "badge-hard";
+    }
+
+    // ================= BEST SCORE STORAGE =================
+    function loadBestScore() {
+      const saved = localStorage.getItem("midtermPrepBest");
+      const el = document.getElementById("best-score-display");
+      if (saved) {
+        const obj = JSON.parse(saved);
+        el.textContent = `${obj.score.toFixed(1)} / 20 (${obj.correct}/40)`;
+      }
+    }
+    function saveBestScore(score, correct) {
+      const saved = localStorage.getItem("midtermPrepBest");
+      const prev = saved ? JSON.parse(saved).score : -1;
+      if (score >= prev) {
+        localStorage.setItem("midtermPrepBest", JSON.stringify({ score, correct, date: new Date().toLocaleDateString("th-TH") }));
+      }
+      loadBestScore();
+    }
+
+    // ================= MAIN TAB SWITCHING =================
+    function switchMainTab(tab) {
+      ["study", "practice", "mock"].forEach(t => {
+        document.getElementById("panel-" + t).classList.toggle("active", t === tab);
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showStudyUnit(u, btn) {
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById("study-u" + i).style.display = (i === u) ? "block" : "none";
+      }
+      if (btn) {
+        btn.parentElement.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+      }
+    }
+
+    function jumpToUnitPractice(u) {
+      switchMainTab("practice");
+      const pills = document.getElementById("prac-filter-pills").querySelectorAll(".pill");
+      setPracticeFilter(u, pills[u]);
+    }
+
+    // ================= PRACTICE MODE =================
+    let pracList = [...QUESTIONS];
+    let pracIdx = 0;
+    let pracAnswers = {};
+
+    function setPracticeFilter(unit, btn) {
+      pracList = unit === 0 ? [...QUESTIONS] : QUESTIONS.filter(q => q.unit === unit);
+      pracIdx = 0;
+      pracAnswers = {};
+      document.getElementById("prac-filter-pills").querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderPractice();
+    }
+
+    function resetPractice() {
+      pracIdx = 0;
+      pracAnswers = {};
+      renderPractice();
+    }
+
+    function renderPractice() {
+      const q = pracList[pracIdx];
+      document.getElementById("prac-counter").textContent = `ข้อที่ ${pracIdx + 1} / ${pracList.length} (ข้อคู่ขนาน #${q.no})`;
+      document.getElementById("prac-unit-tag").textContent = UNIT_NAMES[q.unit];
+      const diffEl = document.getElementById("prac-diff-tag");
+      diffEl.textContent = "ระดับ: " + q.diff;
+      diffEl.className = "badge " + diffClass(q.diff);
+      document.getElementById("prac-q-text").textContent = q.q;
+
+      const answeredKey = pracAnswers[q.no];
+      const optsDiv = document.getElementById("prac-opts");
+      optsDiv.innerHTML = "";
+      ["A", "B", "C", "D"].forEach(L => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        if (answeredKey) {
+          btn.disabled = true;
+          if (L === q.ans) btn.classList.add("correct");
+          else if (L === answeredKey && answeredKey !== q.ans) btn.classList.add("wrong");
+        }
+        btn.innerHTML = `<span class="opt-key">${L}</span><span>${q.opts[L]}</span>`;
+        btn.onclick = () => selectPracticeOption(q.no, L);
+        optsDiv.appendChild(btn);
+      });
+
+      const expEl = document.getElementById("prac-exp");
+      if (answeredKey) {
+        const ok = answeredKey === q.ans;
+        expEl.className = "exp-box show " + (ok ? "ok" : "no");
+        expEl.innerHTML = (ok ? "<strong>✓ ถูกต้อง!</strong> " : `<strong>✕ ยังไม่ถูก (เฉลยข้อ ${q.ans})</strong> `) + q.exp;
+      } else {
+        expEl.className = "exp-box";
+        expEl.innerHTML = "";
+      }
+
+      const totalDone = Object.keys(pracAnswers).length;
+      const totalRight = pracList.filter(item => pracAnswers[item.no] === item.ans).length;
+      document.getElementById("prac-score-badge").textContent = `ตอบถูก: ${totalRight} / ${totalDone} (คิดเป็น ${(totalRight * 0.5).toFixed(1)} คะแนน)`;
+
+      document.getElementById("prac-prev").disabled = (pracIdx === 0);
+      document.getElementById("prac-next").disabled = (pracIdx === pracList.length - 1);
+    }
+
+    function selectPracticeOption(qNo, letter) {
+      if (pracAnswers[qNo]) return;
+      pracAnswers[qNo] = letter;
+      renderPractice();
+    }
+
+    function movePractice(delta) {
+      const next = pracIdx + delta;
+      if (next >= 0 && next < pracList.length) {
+        pracIdx = next;
+        renderPractice();
+      }
+    }
+
+    // ================= MOCK EXAM (40 MINS) =================
+    let mockIdx = 0;
+    let mockAnswers = {};
+    let mockFlags = new Set();
+    let mockSecondsLeft = 40 * 60;
+    let mockTimerId = null;
+    let mockSubmitted = false;
+
+    function startMockExam() {
+      clearInterval(mockTimerId);
+      mockIdx = 0;
+      mockAnswers = {};
+      mockFlags = new Set();
+      mockSecondsLeft = 40 * 60;
+      mockSubmitted = false;
+
+      document.getElementById("mock-intro").style.display = "none";
+      document.getElementById("mock-result").style.display = "none";
+      document.getElementById("mock-active").style.display = "block";
+
+      updateMockTimerUI();
+      renderMockQuestion();
+      renderMockNav();
+
+      mockTimerId = setInterval(() => {
+        mockSecondsLeft--;
+        updateMockTimerUI();
+        if (mockSecondsLeft <= 0) {
+          clearInterval(mockTimerId);
+          alert("หมดเวลาสอบ 40 นาทีแล้ว ระบบกำลังส่งข้อสอบและคำนวณคะแนน");
+          submitMockExam();
+        }
+      }, 1000);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateMockTimerUI() {
+      const m = Math.floor(Math.max(mockSecondsLeft, 0) / 60);
+      const s = Math.max(mockSecondsLeft, 0) % 60;
+      const el = document.getElementById("mock-timer");
+      el.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      el.className = "timer-badge" + (mockSecondsLeft <= 300 ? " danger" : mockSecondsLeft <= 600 ? " warn" : "");
+    }
+
+    function renderMockQuestion() {
+      const q = QUESTIONS[mockIdx];
+      document.getElementById("mock-counter").textContent = `ข้อที่ ${q.no} / 40`;
+      document.getElementById("mock-unit-tag").textContent = UNIT_NAMES[q.unit];
+      const diffEl = document.getElementById("mock-diff-tag");
+      diffEl.textContent = "ระดับ: " + q.diff;
+      diffEl.className = "badge " + diffClass(q.diff);
+      document.getElementById("mock-q-text").textContent = `${q.no}. ${q.q}`;
+
+      const optsDiv = document.getElementById("mock-opts");
+      optsDiv.innerHTML = "";
+      ["A", "B", "C", "D"].forEach(L => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn" + (mockAnswers[q.no] === L ? " selected" : "");
+        btn.innerHTML = `<span class="opt-key">${L}</span><span>${q.opts[L]}</span>`;
+        btn.onclick = () => {
+          mockAnswers[q.no] = L;
+          document.getElementById("mock-answered-count").textContent = Object.keys(mockAnswers).length;
+          renderMockQuestion();
+          renderMockNav();
+        };
+        optsDiv.appendChild(btn);
+      });
+
+      const flagBtn = document.getElementById("mock-flag-btn");
+      flagBtn.textContent = mockFlags.has(q.no) ? "⚑ ยกเลิกธงข้อนี้" : "⚑ ติดธงทวนข้อนี้";
+      document.getElementById("mock-prev").disabled = (mockIdx === 0);
+      document.getElementById("mock-next").textContent = (mockIdx === QUESTIONS.length - 1) ? "ตรวจทานเสร็จ / ส่งข้อสอบ" : "ข้อถัดไป →";
+    }
+
+    function renderMockNav() {
+      const grid = document.getElementById("mock-nav-grid");
+      grid.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const b = document.createElement("button");
+        b.className = "nav-dot"
+          + (idx === mockIdx ? " current" : "")
+          + (mockAnswers[q.no] ? " answered" : "")
+          + (mockFlags.has(q.no) ? " flagged" : "");
+        b.textContent = q.no;
+        b.onclick = () => {
+          mockIdx = idx;
+          renderMockQuestion();
+          renderMockNav();
+        };
+        grid.appendChild(b);
+      });
+    }
+
+    function toggleFlag() {
+      const qNo = QUESTIONS[mockIdx].no;
+      if (mockFlags.has(qNo)) mockFlags.delete(qNo);
+      else mockFlags.add(qNo);
+      renderMockQuestion();
+      renderMockNav();
+    }
+
+    function moveMock(delta) {
+      if (delta === 1 && mockIdx === QUESTIONS.length - 1) {
+        confirmSubmitMock();
+        return;
+      }
+      const next = mockIdx + delta;
+      if (next >= 0 && next < QUESTIONS.length) {
+        mockIdx = next;
+        renderMockQuestion();
+        renderMockNav();
+      }
+    }
+
+    function confirmSubmitMock() {
+      const done = Object.keys(mockAnswers).length;
+      const msg = done < 40
+        ? `คุณตอบไปแล้ว ${done} จาก 40 ข้อ (ยังว่างอีก ${40 - done} ข้อ) ต้องการส่งข้อสอบตอนนี้เลยหรือไม่?`
+        : "คุณตอบครบทั้ง 40 ข้อแล้ว ต้องการส่งข้อสอบและดูผลคะแนนทันทีหรือไม่?";
+      if (confirm(msg)) submitMockExam();
+    }
+
+    function submitMockExam() {
+      if (mockSubmitted) return;
+      mockSubmitted = true;
+      clearInterval(mockTimerId);
+
+      const usedSec = (40 * 60) - Math.max(mockSecondsLeft, 0);
+      const usedMin = Math.floor(usedSec / 60);
+      const usedRem = usedSec % 60;
+
+      let totalCorrect = 0;
+      const unitRight = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      QUESTIONS.forEach(q => {
+        if (mockAnswers[q.no] === q.ans) {
+          totalCorrect++;
+          unitRight[q.unit]++;
+        }
+      });
+
+      const score20 = totalCorrect * 0.5;
+      saveBestScore(score20, totalCorrect);
+
+      document.getElementById("mock-active").style.display = "none";
+      document.getElementById("mock-result").style.display = "block";
+      document.getElementById("res-score-20").textContent = `${score20.toFixed(1)} / 20`;
+      document.getElementById("res-detail-line").textContent =
+        `ตอบถูก ${totalCorrect} จาก 40 ข้อ (${Math.round((totalCorrect / 40) * 100)}%) • ใช้เวลา ${usedMin} นาที ${usedRem} วินาที`;
+
+      let levelHtml = "";
+      if (score20 >= 16) levelHtml = `<span class="badge badge-easy" style="font-size:14px; padding:6px 14px;">พร้อมสอบเต็มที่! (ระดับดีเยี่ยม)</span>`;
+      else if (score20 >= 12) levelHtml = `<span class="badge badge-med" style="font-size:14px; padding:6px 14px;">ผ่านเกณฑ์ดี — ทบทวนข้อที่ผิดอีกนิดจะได้คะแนนสูงขึ้นมาก</span>`;
+      else levelHtml = `<span class="badge badge-hard" style="font-size:14px; padding:6px 14px;">ควรกลับไปอ่านสรุปเนื้อหาในบทที่ได้คะแนนน้อยแล้วลองสอบใหม่อีกครั้ง</span>`;
+      document.getElementById("res-level-badge").innerHTML = levelHtml;
+
+      // Unit Breakdown Bars
+      const barsDiv = document.getElementById("res-unit-bars");
+      barsDiv.innerHTML = "";
+      let weakestUnit = 1;
+      let weakestScore = 11;
+      [1, 2, 3, 4].forEach(u => {
+        const c = unitRight[u];
+        const pts = (c * 0.5).toFixed(1);
+        const pct = c * 10;
+        if (c < weakestScore) { weakestScore = c; weakestUnit = u; }
+        const barCls = c >= 8 ? "good-bar" : c >= 5 ? "mid-bar" : "";
+        barsDiv.innerHTML += `
+          <div class="bar-row">
+            <div class="bar-head"><span>${UNIT_NAMES[u]}</span><span>ถูก ${c}/10 ข้อ (${pts} / 5.0 คะแนน)</span></div>
+            <div class="bar-track"><div class="bar-fill ${barCls}" style="width:${pct}%"></div></div>
+          </div>`;
+      });
+
+      const adviceDiv = document.getElementById("res-advice");
+      if (totalCorrect === 40) {
+        adviceDiv.innerHTML = `<strong>ยอดเยี่ยมมาก!</strong> คุณทำถูกครบทุกบทเรียน พร้อมเข้าห้องสอบจริงแล้ว`;
+      } else {
+        adviceDiv.innerHTML = `<strong>จุดที่ควรทบทวนก่อนเข้าห้องสอบ:</strong> แนะนำให้กลับไปทบทวน <strong>${UNIT_NAMES[weakestUnit]}</strong> (ได้ ${weakestScore}/10 ข้อ) และไล่ดูคำอธิบายข้อที่ตอบผิดด้านล่างครับ`;
+      }
+
+      renderMockReview(totalCorrect === 40 ? "all" : "wrong");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderMockReview(mode) {
+      document.getElementById("rev-all-btn").className = "btn btn-sm " + (mode === "all" ? "btn-primary" : "btn-outline");
+      document.getElementById("rev-wrong-btn").className = "btn btn-sm " + (mode === "wrong" ? "btn-primary" : "btn-outline");
+
+      const list = document.getElementById("res-review-list");
+      const items = mode === "wrong" ? QUESTIONS.filter(q => mockAnswers[q.no] !== q.ans) : QUESTIONS;
+      if (items.length === 0) {
+        list.innerHTML = `<p style="color:var(--green); font-weight:600; padding:12px 0;">ไม่มีข้อที่ตอบผิดเลย ยอดเยี่ยมมาก!</p>`;
+        return;
+      }
+      list.innerHTML = items.map(q => {
+        const userAns = mockAnswers[q.no];
+        const isRight = userAns === q.ans;
+        return `
+          <div class="review-item ${isRight ? "is-right" : "is-wrong"}">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <strong>ข้อที่ ${q.no} (${UNIT_NAMES[q.unit]} • ${q.diff})</strong>
+              <span class="badge ${isRight ? "badge-easy" : "badge-hard"}">${isRight ? "✓ ถูก (+0.5)" : "✕ ผิด (0)"}</span>
+            </div>
+            <div style="font-weight:600; margin-bottom:6px;">${q.q}</div>
+            <div style="font-size:14px; margin-bottom:4px;">
+              คำตอบของคุณ: <strong style="color:${isRight ? "#15803d" : "#b91c1c"}">${userAns ? userAns + ". " + q.opts[userAns] : "ไม่ได้ตอบ"}</strong>
+            </div>
+            ${!isRight ? `<div style="font-size:14px; margin-bottom:4px;">เฉลยที่ถูกต้อง: <strong style="color:#15803d">${q.ans}. ${q.opts[q.ans]}</strong></div>` : ""}
+            <div style="font-size:13.5px; color:var(--slate); background:#f8fafc; padding:8px 10px; border-radius:6px; margin-top:6px;">
+              <strong>คำอธิบาย:</strong> ${q.exp}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // Init
+    loadBestScore();
+    renderPractice();
+  </script>
+</body>
+</html>
