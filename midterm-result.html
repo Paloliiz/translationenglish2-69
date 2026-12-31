@@ -36,6 +36,13 @@
       line-height: 1.65;
       min-height: 100vh;
     }
+    body.exam-locked {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
     h1, h2, h3, h4, .heading-font { font-family: 'Prompt', 'Sarabun', sans-serif; }
 
     /* Topbar */
@@ -87,29 +94,39 @@
       padding: 22px 24px;
       margin-bottom: 16px;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      position: relative;
+      overflow: hidden;
     }
-    .card-title {
-      font-size: 17.5px;
-      font-weight: 700;
-      color: var(--crimson-dark);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
     .view { display: none; }
     .view.active { display: block; animation: fadeIn 0.22s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Login Box */
-    .login-card {
-      max-width: 440px;
-      margin: 24px auto;
-      padding: 28px 26px;
+    /* Watermark inside Exam Card */
+    .watermark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      align-content: space-around;
+      opacity: 0.045;
+      transform: rotate(-22deg) scale(1.25);
+      overflow: hidden;
     }
+    .watermark-item {
+      font-family: 'Prompt', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 18px 26px;
+      white-space: nowrap;
+    }
+    .exam-card-content { position: relative; z-index: 1; }
+
+    /* Login Box */
+    .login-card { max-width: 440px; margin: 24px auto; padding: 28px 26px; }
     .form-group { margin-bottom: 14px; }
     .form-group label {
       display: block;
@@ -209,22 +226,23 @@
     .score-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     /* Alert / Info boxes */
-    .notice-box {
-      padding: 14px 16px;
-      border-radius: 10px;
-      font-size: 14.5px;
-      margin-bottom: 16px;
-    }
+    .notice-box { padding: 14px 16px; border-radius: 10px; font-size: 14.5px; margin-bottom: 16px; }
     .notice-pass { background: var(--green-soft); border: 1px solid var(--green-border); color: #14532d; }
     .notice-fail { background: var(--crimson-soft); border: 1px solid var(--crimson-border); color: #7f1d1d; }
     .notice-wait { background: var(--amber-soft); border: 1px solid var(--amber-border); color: #78350f; }
 
-    .rules-list {
-      list-style: none;
-      margin: 10px 0 18px;
-      padding: 0;
-      font-size: 14.5px;
+    .anticheat-banner {
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 13.8px;
+      color: #881337;
     }
+    .anticheat-banner strong { color: #9f1239; }
+
+    .rules-list { list-style: none; margin: 10px 0 16px; padding: 0; font-size: 14.5px; }
     .rules-list li {
       padding: 6px 0;
       border-bottom: 1px dashed var(--border);
@@ -249,7 +267,7 @@
       margin: 4px 0;
     }
 
-    /* Collapsible Study Review (No answers, theory only) */
+    /* Study Review Accordion */
     details.study-accordion {
       border: 1px solid var(--border);
       border-radius: 11px;
@@ -269,11 +287,7 @@
     }
     details.study-accordion[open] summary { border-bottom: 1px solid var(--border); color: var(--crimson-dark); }
     .study-body { padding: 14px 16px; font-size: 14px; }
-    .study-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .study-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 680px) { .study-grid { grid-template-columns: 1fr; } }
     .study-mini {
       border: 1px solid var(--border);
@@ -286,12 +300,12 @@
     .study-mini ul { padding-left: 17px; color: var(--slate); font-size: 13.5px; }
     .study-mini li { margin-bottom: 3px; }
 
-    /* Remedial Exam UI */
+    /* Remedial Exam Bar & Anti-Cheat HUD */
     .exam-bar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255,255,255,0.96);
+      background: rgba(255,255,255,0.97);
       backdrop-filter: blur(6px);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -316,6 +330,19 @@
     .timer-badge.warn { background: var(--amber-soft); color: var(--amber); }
     .timer-badge.danger { background: #fee2e2; color: #b91c1c; }
 
+    .shield-badge {
+      font-family: 'Prompt', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+    .shield-badge.warn { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .shield-badge.danger { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
     .q-meta {
       display: flex;
       justify-content: space-between;
@@ -326,20 +353,14 @@
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
-    .q-text {
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--navy);
-      margin-bottom: 14px;
-      line-height: 1.6;
-    }
+    .q-text { font-size: 17px; font-weight: 600; color: var(--navy); margin-bottom: 14px; line-height: 1.6; }
     .opt-list { display: flex; flex-direction: column; gap: 9px; }
     .opt-btn {
       display: flex;
       align-items: flex-start;
       gap: 11px;
       width: 100%;
-      background: #fff;
+      background: rgba(255,255,255,0.92);
       border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
@@ -390,14 +411,36 @@
     }
     .nav-dot.current { border: 2px solid var(--crimson); color: var(--crimson); font-weight: 700; }
     .nav-dot.answered { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
-    .nav-dot.flagged::after {
-      content: "●";
-      position: absolute;
-      top: -3px;
-      right: 3px;
-      font-size: 9px;
-      color: #d97706;
+    .nav-dot.flagged::after { content: "●"; position: absolute; top: -3px; right: 3px; font-size: 9px; color: #d97706; }
+
+    /* Custom Modal (replaces native alert/confirm so window.blur never false-fires!) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.16s ease; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+      border-top: 5px solid var(--crimson);
+    }
+    .modal-box.warn-mode { border-top-color: #dc2626; }
+    .modal-box.confirm-mode { border-top-color: var(--navy); }
+    .modal-icon { font-size: 38px; margin-bottom: 8px; }
+    .modal-title { font-family: 'Prompt', sans-serif; font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .modal-body { font-size: 14.5px; color: var(--slate); margin-bottom: 18px; line-height: 1.55; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
     /* Unit Breakdown Bars */
     .bar-row { margin-bottom: 10px; }
@@ -407,12 +450,7 @@
     .bar-fill.good-bar { background: var(--green); }
     .bar-fill.mid-bar { background: #d97706; }
 
-    .footer-note {
-      text-align: center;
-      color: var(--muted);
-      font-size: 12.5px;
-      margin-top: 24px;
-    }
+    .footer-note { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 24px; }
   </style>
 </head>
 <body>
@@ -424,7 +462,7 @@
         <h1>ระบบตรวจสอบผลสอบกลางภาค &amp; สอบแก้ตัว</h1>
         <div class="topbar-sub">ภาคเรียนที่ 2 ปีการศึกษา 2569 • ชั้นมัธยมศึกษาปีที่ 6 • คะแนนเต็ม 20 คะแนน (เกณฑ์ผ่าน 10 คะแนน)</div>
       </div>
-      <div class="topbar-actions">
+      <div class="topbar-actions" id="topbar-actions">
         <a class="btn-top" href="index.html">◀ กลับหน้าหลักแอป</a>
         <button class="btn-top" id="btn-top-logout" style="display:none;" onclick="logoutUser()">ออกจากระบบ</button>
       </div>
@@ -455,8 +493,8 @@
     <!-- ==================== VIEW 2: LOADING ==================== -->
     <section id="view-loading" class="view">
       <div class="card" style="text-align:center; padding:42px 20px;">
-        <div class="heading-font" style="font-size:18px; color:var(--crimson-dark); font-weight:600;">กำลังเชื่อมต่อฐานข้อมูลและตรวจสอบผลสอบ...</div>
-        <p style="font-size:14px; color:var(--muted); margin-top:6px;">โปรดรอสักครู่</p>
+        <div id="loading-title" class="heading-font" style="font-size:18px; color:var(--crimson-dark); font-weight:600;">กำลังเชื่อมต่อฐานข้อมูลและตรวจสอบผลสอบ...</div>
+        <p id="loading-sub" style="font-size:14px; color:var(--muted); margin-top:6px;">โปรดรอสักครู่</p>
       </div>
     </section>
 
@@ -492,12 +530,11 @@
           </div>
         </div>
 
-        <!-- Dynamic Status Content -->
         <div id="status-body"></div>
 
         <!-- Study Summary (shown ONLY for students who need remedial exam) -->
         <div id="study-review-wrap" style="display:none;">
-          <details class="study-accordion" id="study-accordion">
+          <details class="study-accordion">
             <summary>📖 เปิดอ่านสรุปหลักการบทที่ 1–4 เพื่อทบทวนก่อนสอบแก้ตัว</summary>
             <div class="study-body">
               <div class="study-grid">
@@ -546,32 +583,36 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: REMEDIAL EXAM (20 RANDOM Qs / 20 MINS) ==================== -->
+    <!-- ==================== VIEW 4: REMEDIAL EXAM (ANTI-CHEAT PROTECTED) ==================== -->
     <section id="view-exam" class="view">
       <div class="exam-bar">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="timer-badge" id="exam-timer">20:00</span>
-          <span style="font-size:14px; color:var(--slate);">ตอบแล้ว <strong id="exam-done-count">0</strong> / 20 ข้อ</span>
+          <span class="shield-badge" id="exam-shield">🛡️ Anti-Cheat: ปกติ (0/3)</span>
+          <span style="font-size:13.5px; color:var(--slate);">ตอบแล้ว <strong id="exam-done-count">0</strong>/20</span>
         </div>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-outline btn-sm" id="exam-flag-btn" onclick="toggleExamFlag()">⚑ ติดธงทวน</button>
-          <button class="btn btn-success btn-sm" onclick="confirmSubmitRemedy()">ส่งคำตอบ</button>
+          <button class="btn btn-success btn-sm" onclick="openSubmitModal()">ส่งคำตอบ</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="q-meta">
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <strong id="exam-counter" class="heading-font" style="color:var(--crimson);">ข้อที่ 1 / 20</strong>
-            <span id="exam-unit-tag" class="badge badge-unit">Unit 1</span>
+        <div class="watermark-layer" id="exam-watermark"></div>
+        <div class="exam-card-content">
+          <div class="q-meta">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <strong id="exam-counter" class="heading-font" style="color:var(--crimson);">ข้อที่ 1 / 20</strong>
+              <span id="exam-unit-tag" class="badge badge-unit">Unit 1</span>
+            </div>
+            <span style="font-size:12.5px; color:var(--muted);">ห้ามสลับแท็บ / ห้ามคัดลอกข้อความ (ครบ 3 ครั้ง ยุติสอบทันที)</span>
           </div>
-          <span style="font-size:12.5px; color:var(--muted);">เกณฑ์ผ่านสอบแก้ตัว: 80% ขึ้นไป (อย่างน้อย 16 / 20 ข้อ)</span>
-        </div>
-        <div id="exam-q-text" class="q-text"></div>
-        <div id="exam-opts" class="opt-list"></div>
-        <div style="display:flex; justify-content:space-between; margin-top:16px; gap:10px;">
-          <button class="btn btn-outline" id="exam-prev" onclick="moveExam(-1)">← ข้อก่อนหน้า</button>
-          <button class="btn btn-primary" id="exam-next" onclick="moveExam(1)">ข้อถัดไป →</button>
+          <div id="exam-q-text" class="q-text"></div>
+          <div id="exam-opts" class="opt-list"></div>
+          <div style="display:flex; justify-content:space-between; margin-top:16px; gap:10px;">
+            <button class="btn btn-outline" id="exam-prev" onclick="moveExam(-1)">← ข้อก่อนหน้า</button>
+            <button class="btn btn-primary" id="exam-next" onclick="moveExam(1)">ข้อถัดไป →</button>
+          </div>
         </div>
       </div>
 
@@ -586,20 +627,20 @@
 
     <!-- ==================== VIEW 5: REMEDIAL RESULT ==================== -->
     <section id="view-result" class="view">
-      <div class="card" id="result-card">
+      <div class="card">
         <div style="text-align:center; padding:12px 0 18px; border-bottom:1px solid var(--border); margin-bottom:18px;">
           <div id="res-badge-wrap" style="margin-bottom:8px;"></div>
-          <div id="res-score-big" class="heading-font" style="font-size:42px; font-weight:700; line-height:1.15;">0 / 20</div>
-          <div id="res-summary-line" style="font-size:15px; color:var(--slate); margin-top:6px;"></div>
+          <div id="res-score-big" class="heading-font" style="font-size:40px; font-weight:700; line-height:1.15;">0 / 20</div>
+          <div id="res-summary-line" style="font-size:14.5px; color:var(--slate); margin-top:6px;"></div>
         </div>
 
         <div id="res-message-box"></div>
 
-        <div style="margin-top:16px;">
+        <div id="res-bars-wrap" style="margin-top:16px;">
           <h3 style="font-size:15.5px; color:var(--navy); margin-bottom:10px;">ผลคะแนนแยกตามหน่วยการเรียนรู้ (บทละ 5 ข้อ)</h3>
           <div id="res-unit-bars"></div>
           <p style="font-size:12.5px; color:var(--muted); margin-top:8px;">
-            หมายเหตุ: เพื่อรักษาความยุติธรรมของคลังข้อสอบสุ่ม ระบบจะไม่แสดงเฉลยรายข้อ กรุณาทบทวนจากสรุปบทเรียนในหน่วยที่ได้คะแนนน้อย
+            หมายเหตุ: ระบบตรวจให้คะแนนฝั่งเซิร์ฟเวอร์และสงวนสิทธิ์ไม่แสดงเฉลยรายข้อ กรุณาทบทวนจากสรุปบทเรียนในหน่วยที่ได้คะแนนน้อย
           </p>
         </div>
 
@@ -614,9 +655,18 @@
     </div>
   </main>
 
+  <!-- Custom In-Page Modal (Anti-Cheat Warning / Submit Confirm) -->
+  <div class="modal-backdrop" id="custom-modal">
+    <div class="modal-box" id="modal-box">
+      <div class="modal-icon" id="modal-icon">⚠️</div>
+      <div class="modal-title" id="modal-title">แจ้งเตือนระบบ</div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby4Ji-VVWI2IOzYvTcdwltergbdWGfxru32TjoPCMQxc_EZeiTGT_9XAVcAVrjhXj_wpQ/exec';
-    const REMEDY_POOL = [{"id": 1, "unit": 1, "diff": "ง่าย", "q": "เมื่อต้องแปลคำเชื่อมภาษาอังกฤษเป็นภาษาไทย สิ่งใดที่นักแปลควรคำนึงถึงเป็นอันดับแรก", "opts": ["การใช้คำราชาศัพท์ร่วมกับคำเชื่อมทุกครั้ง", "การแปลคำเชื่อมทุกคำให้สั้นที่สุดเพียงพยางค์เดียว", "บริบทของประโยคและความเหมาะสมของระดับภาษา", "การคงตำแหน่งคำเชื่อมไว้ตรงกลางประโยคเสมอ"], "correctIdx": 2}, {"id": 2, "unit": 1, "diff": "ง่าย", "q": "ประโยค \"Tawan washed his hands and sat down for dinner.\" ข้อใดแปลคำเชื่อม \"and\" ได้เป็นธรรมชาติที่สุด", "opts": ["ตะวันล้างมือแล้วก็นั่งลงกินข้าวเย็น", "ตะวันล้างมือหรือนั่งลงกินข้าวเย็น", "ตะวันล้างมือทว่านั่งลงกินข้าวเย็น", "ตะวันล้างมือของเขา และตะวันก็นั่งลงสำหรับมื้อเย็น"], "correctIdx": 0}, {"id": 3, "unit": 1, "diff": "ง่าย", "q": "ประโยค \"Would you prefer orange juice or iced green tea?\" คำเชื่อม \"or\" ควรแปลว่าอย่างไร", "opts": ["ดังนั้น", "แต่ก็", "มิฉะนั้น", "หรือ"], "correctIdx": 3}, {"id": 4, "unit": 1, "diff": "ง่าย", "q": "ประโยคคุยกับเพื่อน \"The traffic was terrible, so I arrived late.\" คำแปลใดเหมาะกับภาษาพูดมากที่สุด", "opts": ["รถติดหนักมาก ฉันก็เลยมาสาย", "รถติดหนักมาก ทว่าฉันมาสาย", "รถติดหนักมาก มิฉะนั้นฉันจะมาสาย", "การจราจรเลวร้าย อนึ่ง ฉันจึงมาถึงสาย"], "correctIdx": 0}, {"id": 5, "unit": 1, "diff": "ปานกลาง", "q": "ในบทความเชิงวรรณกรรมประโยคหนึ่งมีคำว่า \"but\" เชื่อมความขัดแย้ง ข้อใดให้ระดับภาษาที่สละสลวยและเป็นทางการที่สุด", "opts": ["แถมยัง", "ไม่งั้น", "ทว่า", "แต่แบบว่า"], "correctIdx": 2}, {"id": 6, "unit": 1, "diff": "ปานกลาง", "q": "ประโยค \"Charge your phone now, or the battery will die during the trip.\" ข้อใดแปลได้ชัดเจนที่สุด", "opts": ["ชาร์จโทรศัพท์เดี๋ยวนี้ จึงทำให้แบตเตอรี่หมดระหว่างเดินทาง", "ชาร์จโทรศัพท์เดี๋ยวนี้ มิฉะนั้นแบตเตอรี่จะหมดระหว่างเดินทาง", "ชาร์จโทรศัพท์เดี๋ยวนี้ แต่แบตเตอรี่จะหมดระหว่างเดินทาง", "ชาร์จโทรศัพท์ตอนนี้ หรือแบตเตอรี่จะตายระหว่างเดินทาง"], "correctIdx": 1}, {"id": 7, "unit": 1, "diff": "ปานกลาง", "q": "ประโยคในรายงานประจำปี \"Electricity demand increased sharply, so the agency launched an energy-saving campaign.\" ข้อใดแปล \"so\" ได้ตรงระดับภาษาทางการมากที่สุด", "opts": ["ความต้องการใช้ไฟฟ้าเพิ่มขึ้นอย่างรวดเร็ว ทว่าหน่วยงานได้จัดโครงการประหยัดพลังงาน", "ความต้องการใช้ไฟฟ้าพุ่งสูง หน่วยงานก็เลยจัดแคมเปญประหยัดไฟ", "ความต้องการใช้ไฟฟ้าเพิ่มขึ้นอย่างรวดเร็ว หน่วยงานจึงจัดทำโครงการประหยัดพลังงาน", "ความต้องการใช้ไฟฟ้าเพิ่มขึ้นอย่างรวดเร็ว มิฉะนั้นหน่วยงานจะจัดโครงการประหยัดพลังงาน"], "correctIdx": 2}, {"id": 8, "unit": 1, "diff": "ปานกลาง", "q": "ประโยค \"The math problem was difficult, but Mali solved it on her own.\" ข้อใดแปลได้ตรงอารมณ์ความพยายามที่สุด", "opts": ["โจทย์คณิตศาสตร์ยาก ดังนั้นมะลิแก้ไม่ได้", "โจทย์คณิตศาสตร์ข้อนี้ยาก แต่มะลิก็แก้ได้ด้วยตัวเอง", "โจทย์คณิตศาสตร์ยาก และมะลิแก้ด้วยตัวเอง", "โจทย์คณิตศาสตร์ยาก หรือมะลิก็แก้ได้เอง"], "correctIdx": 1}, {"id": 9, "unit": 1, "diff": "ท้าทาย", "q": "ประโยค \"Close the door and keep the room quiet.\" ข้อใดใช้เทคนิคการละคำเชื่อมได้เป็นธรรมชาติที่สุด", "opts": ["ปิดประตูหรือทำให้ห้องเงียบ", "ปิดประตู ทว่าทำให้ห้องเงียบ", "ปิดประตูและเก็บรักษาห้องให้เงียบ", "ปิดประตูไว้ ห้องจะได้เงียบๆ"], "correctIdx": 3}, {"id": 10, "unit": 1, "diff": "ท้าทาย", "q": "ประโยค \"The café is tucked in a quiet alley, but its pastries are fresh and draw customers from across town.\" ข้อใดแปลได้ครบถ้วนและสละสลวยที่สุด", "opts": ["แม้ว่าร้านกาแฟจะซ่อนตัวอยู่ในซอยเงียบๆ แต่ขนมอบก็สดใหม่และดึงดูดลูกค้าจากทั่วเมือง", "ร้านกาแฟอยู่ในซอยเงียบ ดังนั้นขนมอบสด หรือดึงดูดลูกค้าทั่วเมือง", "ร้านกาแฟอยู่ในซอยเงียบๆ แต่ว่านะ ขนมมันสดมากแถมคนก็มาเพียบเลย", "ร้านกาแฟอยู่ในซอยเงียบ และขนมอบสด แต่ดึงดูดลูกค้าจากทั่วเมือง"], "correctIdx": 0}, {"id": 11, "unit": 2, "diff": "ง่าย", "q": "หากแปลประโยค \"The girl who sings on stage is my cousin.\" ว่า \"เด็กหญิงผู้ซึ่งร้องเพลงบนเวทีคือลูกพี่ลูกน้องของฉัน\" จุดใดควรปรับปรุงเพื่อให้ภาษาไทยลื่นไหลขึ้น", "opts": ["ตัดคำว่า 'บนเวที' ออกจากประโยค", "ย้ายคำว่า 'ลูกพี่ลูกน้อง' ไปไว้ต้นประโยค", "เปลี่ยนคำว่า 'ผู้ซึ่ง' เป็นคำว่า 'ที่' เพื่อไม่ให้ฟังดูแข็งทื่อ", "เปลี่ยนคำว่า 'เด็กหญิง' เป็น 'สตรี'"], "correctIdx": 2}, {"id": 12, "unit": 2, "diff": "ง่าย", "q": "ประโยค \"The engineer who designed this solar roof won an award.\" ข้อใดแปลได้เป็นธรรมชาติที่สุด", "opts": ["วิศวกรที่ซึ่งออกแบบหลังคาโซลาร์นี้ได้รับรางวัล", "วิศวกรอันซึ่งออกแบบหลังคาโซลาร์นี้ได้รับรางวัล", "วิศวกรผู้ซึ่งออกแบบหลังคาโซลาร์นี้ได้ชนะรางวัล", "วิศวกรที่ออกแบบหลังคาโซลาร์เซลล์นี้ได้รับรางวัล"], "correctIdx": 3}, {"id": 13, "unit": 2, "diff": "ง่าย", "q": "ประโยค \"The dictionary that sits on the teacher's table is very thick.\" ข้อใดแปลได้ถูกต้องที่สุด", "opts": ["พจนานุกรมที่ซึ่งนั่งบนโต๊ะครูหนามาก", "พจนานุกรมที่วางอยู่บนโต๊ะครูหนามาก", "พจนานุกรมอันซึ่งนั่งอยู่บนโต๊ะครูหนามาก", "พจนานุกรมผู้ซึ่งอยู่บนโต๊ะครูหนามาก"], "correctIdx": 1}, {"id": 14, "unit": 2, "diff": "ง่าย", "q": "ประโยค \"This is the park where local people jog every morning.\" ข้อใดแปลได้กระชับและเป็นธรรมชาติที่สุด", "opts": ["นี่คือสวนสาธารณะอันซึ่งคนท้องถิ่นวิ่งที่ไหนทุกเช้า", "นี่คือสวนสาธารณะซึ่งเป็นสถานที่ที่ซึ่งคนวิ่งทุกเช้า", "นี่คือสวนสาธารณะที่คนในพื้นที่มาวิ่งออกกำลังกายทุกเช้า", "นี่คือสวนสาธารณะที่ซึ่งคนท้องถิ่นวิ่งออกกำลังกายทุกเช้า"], "correctIdx": 2}, {"id": 15, "unit": 2, "diff": "ปานกลาง", "q": "ข้อใดคือหลักการใช้คำว่า \"ที่\" กับ \"ซึ่ง\" ในการแปล Relative Clauses ที่ถูกต้อง", "opts": ["ใช้ 'ที่' เพื่อรวบประโยคขยายสั้นๆ และใช้ 'ซึ่ง' เมื่อส่วนขยายยาวมากหรือขยายทั้งประโยค", "ใช้ 'ที่' กับคนเท่านั้น และใช้ 'ซึ่ง' กับสิ่งของเท่านั้น", "ใช้ 'ซึ่ง' ในทุกประโยคที่มีความยาวไม่เกิน 5 คำ", "ต้องใช้ 'ที่ซึ่ง' คู่กันเสมอเพื่อให้ถูกต้องตามหลักภาษา"], "correctIdx": 0}, {"id": 16, "unit": 2, "diff": "ปานกลาง", "q": "ประโยค \"Our class raised 10,000 baht for charity, which made our advisor very proud.\" คำใดควรเติมในช่องว่าง \"ห้องของเราเรี่ยไรเงินบริจาคได้ 10,000 บาท ______ ทำให้ครูที่ปรึกษาภูมิใจมาก\"", "opts": ["ที่", "ผู้", "อัน", "ซึ่ง"], "correctIdx": 3}, {"id": 17, "unit": 2, "diff": "ปานกลาง", "q": "ประโยค \"Applicants who pass the written test will be invited to an interview.\" ข้อใดแปลได้ชัดเจนที่สุด", "opts": ["การสัมภาษณ์จะเชิญผู้สมัครอันซึ่งผ่านข้อเขียน", "ผู้สมัครที่สอบผ่านข้อเขียนจะได้รับเชิญให้เข้าสัมภาษณ์", "ข้อเขียนที่ผู้สมัครสอบผ่านจะได้รับเชิญไปสัมภาษณ์", "ผู้สมัครผู้ซึ่งผ่านการทดสอบเขียนจะถูกเชิญไปสัมภาษณ์"], "correctIdx": 1}, {"id": 18, "unit": 2, "diff": "ปานกลาง", "q": "กลุ่มคำ \"the rare orchids that grow in the northern mountains\" ควรเรียบเรียงคำแปลภาษาไทยอย่างไรให้ถูกต้องตามหลักคำนามหลักและส่วนขยาย", "opts": ["กล้วยไม้หายากอันซึ่งภูเขาภาคเหนือปลูกไว้", "กล้วยไม้หายากที่เติบโตอยู่บนภูเขาทางภาคเหนือ", "การเติบโตบนภูเขาภาคเหนืออันซึ่งเป็นกล้วยไม้", "ภูเขาทางภาคเหนือที่เติบโตในกล้วยไม้หายาก"], "correctIdx": 1}, {"id": 19, "unit": 2, "diff": "ท้าทาย", "q": "ประโยค \"The recycling program that the student council launched last semester has reduced campus waste significantly.\" ข้อใดแปลได้ถูกต้องและเป็นธรรมชาติที่สุด", "opts": ["โครงการรีไซเคิลที่สภานักเรียนริเริ่มขึ้นเมื่อภาคเรียนที่แล้วช่วยลดปริมาณขยะในโรงเรียนได้อย่างมาก", "โครงการรีไซเคิลอันซึ่งสภานักเรียนได้ปล่อยตัวเมื่อเทอมก่อนลดขยะในวิทยาเขต", "ขยะในโรงเรียนที่ซึ่งโครงการรีไซเคิลลดลงเมื่อภาคเรียนก่อนมาจากสภานักเรียน", "สภานักเรียนที่เปิดตัวโครงการรีไซเคิลเมื่อเทอมก่อนได้ลดขยะอย่างมาก"], "correctIdx": 0}, {"id": 20, "unit": 2, "diff": "ท้าทาย", "q": "ข้อใดแปลประโยค \"The small village where the famous writer spent his childhood is now a quiet cultural museum.\" ได้ดีที่สุด", "opts": ["หมู่บ้านเล็กๆ ซึ่งเป็นสถานที่ที่นักเขียนดังอยู่ตอนเด็กถูกเป็นพิพิธภัณฑ์", "หมู่บ้านเล็กที่ซึ่งนักเขียนดังใช้จ่ายวัยเด็กตอนนี้คือพิพิธภัณฑ์", "หมู่บ้านเล็กๆ ที่นักเขียนชื่อดังเคยใช้ชีวิตในวัยเด็ก ปัจจุบันกลายเป็นพิพิธภัณฑ์วัฒนธรรมอันเงียบสงบ", "นักเขียนดังใช้ชีวิตวัยเด็กในหมู่บ้านอันซึ่งกลายเป็นพิพิธภัณฑ์"], "correctIdx": 2}, {"id": 21, "unit": 3, "diff": "ง่าย", "q": "ข้อใดเติมคำลงในประโยค Passive Voice \"The invitation card ______ printed last Tuesday.\" ได้ถูกต้อง", "opts": ["were", "is", "be", "was"], "correctIdx": 3}, {"id": 22, "unit": 3, "diff": "ง่าย", "q": "เหตุใดประโยค \"She was invited to the royal banquet.\" จึงไม่ควรแปลว่า \"เธอถูกเชิญไปงานเลี้ยง\"", "opts": ["เพราะคำว่า 'ถูก' ใช้กับคำกริยาช่อง 3 ไม่ได้", "เพราะการได้รับเชิญเป็นเรื่องเชิงบวกและเป็นเกียรติ ในภาษาไทยควรใช้คำว่า 'ได้รับเชิญ' แทน 'ถูกเชิญ'", "เพราะประโยคนี้ต้องแปลแบบละประธานเท่านั้น", "เพราะประโยคนี้เป็น Active Voice ไม่ใช่ Passive Voice"], "correctIdx": 1}, {"id": 23, "unit": 3, "diff": "ง่าย", "q": "ประโยค \"Several houses were damaged during the heavy storm.\" ข้อใดแปลได้เหมาะสมที่สุด", "opts": ["บ้านหลายหลังได้รับความเสียหาย / ถูกพายุพัดพังเสียหายระหว่างพายุฝนฟ้าคะนอง", "บ้านหลายหลังทำลายพายุหนัก", "บ้านหลายหลังได้รับความพายุเสียหาย", "บ้านหลายหลังได้รับการดูแลจากพายุ"], "correctIdx": 0}, {"id": 24, "unit": 3, "diff": "ง่าย", "q": "ประโยค \"The research proposal was approved by the university board.\" ข้อใดแปลได้เหมาะสมกับบริบททางการมากที่สุด", "opts": ["ข้อเสนอการวิจัยอนุมัติคณะกรรมการมหาวิทยาลัย", "ข้อเสนอการวิจัยถูกอนุมัติโดยบอร์ด", "ข้อเสนอการวิจัยโดนอนุมัติแล้ว", "ข้อเสนอโครงการวิจัยได้รับการอนุมัติจากคณะกรรมการมหาวิทยาลัย"], "correctIdx": 3}, {"id": 25, "unit": 3, "diff": "ปานกลาง", "q": "ข้อใดเขียนโครงสร้าง Passive Voice ได้ถูกต้องตามหลักไวยากรณ์ (พหูพจน์ + ปัจจุบัน)", "opts": ["Fresh vegetables are delivered to this market every morning.", "Fresh vegetables were deliver to this market every morning.", "Fresh vegetables are delivering to this market every morning.", "Fresh vegetables is delivered to this market every morning."], "correctIdx": 0}, {"id": 26, "unit": 3, "diff": "ปานกลาง", "q": "ประโยค \"Thai silk is produced mainly in the northeastern region.\" ข้อใดแปลได้เป็นธรรมชาติที่สุด", "opts": ["ผ้าไหมไทยโดนผลิตขึ้นในภาคตะวันออกเฉียงเหนือ", "ผ้าไหมไทยถูกผลิตโดยผู้คนในภาคตะวันออกเฉียงเหนือ", "ผ้าไหมไทยส่วนใหญ่ผลิตในภาคตะวันออกเฉียงเหนือ", "ภาคตะวันออกเฉียงเหนือถูกผลิตเป็นผ้าไหมไทย"], "correctIdx": 2}, {"id": 27, "unit": 3, "diff": "ปานกลาง", "q": "ประโยค \"The championship trophy was lifted by the team captain.\" หากใช้วิธีสลับโครงสร้างเป็น Active Voice ข้อใดแปลได้สละสลวยที่สุด", "opts": ["กัปตันทีมถูกถ้วยรางวัลยกขึ้น", "ถ้วยแชมป์ถูกยกขึ้นโดยกัปตันทีม", "กัปตันทีมชูถ้วยรางวัลชนะเลิศขึ้น", "ถ้วยแชมป์โดนกัปตันทีมยก"], "correctIdx": 2}, {"id": 28, "unit": 3, "diff": "ปานกลาง", "q": "ป้ายประกาศในห้องสมุดเขียนว่า \"Borrowed books must be returned within seven days.\" ข้อใดแปลได้เหมาะสมที่สุด", "opts": ["หนังสือโดนยืมต้องโดนคืนภายในเจ็ดวัน", "กรุณานำหนังสือที่ยืมไปมาส่งคืนภายใน 7 วัน", "หนังสือที่ถูกยืมต้องถูกคืนในเจ็ดวัน", "หนังสือได้รับการยืมและได้รับการคืนเจ็ดวัน"], "correctIdx": 1}, {"id": 29, "unit": 3, "diff": "ท้าทาย", "q": "ประโยค \"All passengers were notified that the flight had been delayed.\" ข้อใดแปลได้สุภาพ เป็นทางการ และเป็นธรรมชาติที่สุด", "opts": ["ผู้โดยสารทุกคนโดนแจ้งว่าเที่ยวบินได้รับการช้า", "ผู้โดยสารทุกคนถูกบอกโดยพนักงานว่าเครื่องบินถูกช้า", "เที่ยวบินแจ้งผู้โดยสารทุกคนให้ล่าช้าออกไป", "ผู้โดยสารทุกคนได้รับแจ้งว่าเที่ยวบินล่าช้ากว่ากำหนด"], "correctIdx": 3}, {"id": 30, "unit": 3, "diff": "ท้าทาย", "q": "ประโยคข่าว \"The new public library was inaugurated by the school director this morning.\" ข้อใดแปลเป็นภาษาข่าวได้ดีที่สุด", "opts": ["ผู้อำนวยการโรงเรียนเป็นประธานในพิธีเปิดห้องสมุดแห่งใหม่เมื่อเช้านี้", "ห้องสมุดใหม่ถูกเปิดโดยผู้อำนวยการโรงเรียนเมื่อเช้านี้", "ห้องสมุดแห่งใหม่โดนผู้อำนวยการเปิดเมื่อเช้านี้", "ผู้อำนวยการโรงเรียนถูกเปิดห้องสมุดใหม่เมื่อเช้านี้"], "correctIdx": 0}, {"id": 31, "unit": 4, "diff": "ง่าย", "q": "งานแปลประเภทใดเหมาะสมที่สุดกับการใช้การแปลแบบ Word-for-Word มากกว่า Sense-for-Sense", "opts": ["บทสนทนาในภาพยนตร์ตลก", "เอกสารข้อกำหนดทางกฎหมายหรือคู่มือเทคนิคที่ต้องเคร่งครัดคำศัพท์", "สำนวนสุภาษิตในนิทาน", "คำขวัญโฆษณาสินค้า"], "correctIdx": 1}, {"id": 32, "unit": 4, "diff": "ง่าย", "q": "ข้อใดคือข้อผิดพลาดที่พบบ่อยที่สุดในการแปลสำนวนภาษาอังกฤษ (Idioms)", "opts": ["การอ่านบริบทแวดล้อมก่อนแปล", "การแปลเอาความหมายแฝงแทนความหมายตามตัวอักษร", "การเลือกใช้สำนวนไทยที่มีความหมายตรงกัน", "การแปลตรงตัวทุกคำจนทำให้ผู้อ่านไม่เข้าใจความหมายที่แท้จริง"], "correctIdx": 3}, {"id": 33, "unit": 4, "diff": "ง่าย", "q": "ประโยค \"Fixing this bike is a piece of cake for Uncle Somchai.\" ข้อใดแปลได้ตรงความหมายที่สุด", "opts": ["การซ่อมจักรยานคันนี้เป็นเรื่องง่ายมากสำหรับลุงสมชาย", "การซ่อมจักรยานคันนี้ยากมากสำหรับลุงสมชาย", "ลุงสมชายแบ่งเค้กให้ช่างซ่อมจักรยาน", "การซ่อมจักรยานคันนี้ต้องกินเค้กกับลุงสมชาย"], "correctIdx": 0}, {"id": 34, "unit": 4, "diff": "ง่าย", "q": "ประโยค \"Nurses look after patients day and night.\" คำว่า \"look after\" แปลว่าอะไร", "opts": ["สืบสวนหาความจริง", "ดูแลเอาใจใส่", "เดินตามไปดู", "มองไปด้านหลัง"], "correctIdx": 1}, {"id": 35, "unit": 4, "diff": "ปานกลาง", "q": "ประโยค \"I spent all my allowance on books, so I'm completely broke now.\" ข้อใดแปลได้ถูกต้องตามความหมายแฝง", "opts": ["ฉันใช้เงินค่าขนมซื้อหนังสือจนหมด ตอนนี้เลยถังแตกแล้ว", "ฉันซื้อหนังสือจนทำเงินพังหมดแล้ว", "ฉันใช้เงินซื้อหนังสือหมดแล้ว ตอนนี้ฉันเลยตัวแตก", "ฉันซื้อหนังสือจนตอนนี้รู้สึกเหนื่อยมาก"], "correctIdx": 0}, {"id": 36, "unit": 4, "diff": "ปานกลาง", "q": "ข้อใดสรุปลักษณะสำคัญของกริยาวลี (Phrasal Verbs) เช่น \"turn on\", \"turn off\", \"turn down\" ได้ถูกต้องที่สุด", "opts": ["ทุกคำมีความหมายเหมือนคำว่า turn (หมุน) เพียงอย่างเดียว", "ใช้ได้เฉพาะในประโยคคำถามเท่านั้น", "สามารถตัดบุพบทข้างหลังออกได้โดยความหมายไม่เปลี่ยน", "เมื่อเปลี่ยนคำบุพบทที่ตามหลังกริยาตัวเดิม ความหมายจะเปลี่ยนไป จึงต้องแปลตามบริบท"], "correctIdx": 3}, {"id": 37, "unit": 4, "diff": "ปานกลาง", "q": "เพื่อนส่งข้อความก่อนคุณขึ้นแสดงละครเวทีว่า \"Break a leg tonight!\" ข้อความนี้แปลว่าอะไร", "opts": ["คืนนี้ระวังหกล้มขาหักนะ!", "คืนนี้รีบวิ่งออกจากเวทีนะ!", "คืนนี้ขอให้โชคดีนะ / สู้ๆ นะ!", "คืนนี้หยุดพักผ่อนเถอะนะ!"], "correctIdx": 2}, {"id": 38, "unit": 4, "diff": "ปานกลาง", "q": "ประโยค \"Suda stayed home today because she felt under the weather.\" ข้อใดแปลได้ตรงความหมายที่สุด", "opts": ["สุดาอยู่บ้านวันนี้เพราะกำลังดูพยากรณ์อากาศ", "สุดาพักอยู่บ้านวันนี้เพราะเธอรู้สึกไม่ค่อยสบาย", "สุดาอยู่บ้านวันนี้เพราะเธอกลัวฝนตก", "สุดาอยู่บ้านวันนี้เพราะอากาศร้อนเกินไป"], "correctIdx": 1}, {"id": 39, "unit": 4, "diff": "ท้าทาย", "q": "ประโยคในอีเมลธุรกิจ \"Thank you for your prompt response regarding our inquiry.\" ข้อใดแปลได้ตรงระดับภาษาทางการมากที่สุด", "opts": ["ขอบใจมากนะที่รีบตอบเรื่องที่เราถามไป", "ขอบคุณสำหรับการตอบกลับอย่างรวดเร็วเกี่ยวกับคำถามของเรานะจ๊ะ", "ขอบคุณเพื่อคำตอบที่พร้อมของท่านต่อการสืบสวนของเรา", "ขอขอบคุณสำหรับการตอบกลับอย่างรวดเร็วเกี่ยวกับข้อสอบถามของทางเรา"], "correctIdx": 3}, {"id": 40, "unit": 4, "diff": "ท้าทาย", "q": "ประโยค \"Although it was raining cats and dogs, the runners refused to give up.\" ข้อใดแปลแบบ Sense-for-Sense ได้ดีที่สุด", "opts": ["แม้ว่าจะมีสัตว์ตกจากฟ้า นักวิ่งก็ไม่ยอมส่งมอบ", "แม้ว่าอากาศจะดีมาก นักวิ่งก็ยังยอมแพ้", "แม้ว่าฝนจะตกหนักมาก แต่นักวิ่งก็ไม่ยอมแพ้", "แม้ว่าฝนจะตกเป็นหมาและแมว แต่นักวิ่งก็ปฏิเสธที่จะให้ขึ้น"], "correctIdx": 2}];
 
     const UNIT_NAMES = {
       1: "Unit 1: Conjunctions",
@@ -629,19 +679,35 @@
     let cooldownSec = 0;
     let cooldownTimerId = null;
 
-    // Active remedial exam state
+    // Exam & Anti-Cheat State (Zero answer keys exist in frontend!)
+    let examActive = false;
+    let sessionToken = null;
     let examQuestions = [];
     let examAnswers = {};
     let examFlags = new Set();
     let examIdx = 0;
-    let examSecLeft = 20 * 60;
+    let examSecLeft = 1200;
     let examTimerId = null;
     let isSubmitting = false;
+
+    let violations = 0;
+    let maxViolations = 3;
+    let lastViolationTs = 0;
+    let graceUntilTs = 0;
+    let blurCheckTimeout = null;
 
     function showView(id) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+      const topActions = document.getElementById('topbar-actions');
+      if (topActions) topActions.style.visibility = (id === 'view-exam') ? 'hidden' : 'visible';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showLoading(title, sub) {
+      document.getElementById('loading-title').textContent = title || 'กำลังเชื่อมต่อฐานข้อมูล...';
+      document.getElementById('loading-sub').textContent = sub || 'โปรดรอสักครู่';
+      showView('view-loading');
     }
 
     function hasNum(v) {
@@ -655,6 +721,194 @@
       return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
+    // ================= CUSTOM MODAL (Prevents false blur from native alert/confirm) =================
+    function openModal({ icon, title, bodyHtml, mode, buttons }) {
+      const backdrop = document.getElementById('custom-modal');
+      const box = document.getElementById('modal-box');
+      box.className = 'modal-box ' + (mode || '');
+      document.getElementById('modal-icon').textContent = icon || '⚠️';
+      document.getElementById('modal-title').textContent = title || 'แจ้งเตือน';
+      document.getElementById('modal-body').innerHTML = bodyHtml || '';
+      const act = document.getElementById('modal-actions');
+      act.innerHTML = '';
+      (buttons || []).forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = 'btn ' + (b.cls || 'btn-primary');
+        btn.textContent = b.text;
+        btn.onclick = () => {
+          closeModal();
+          if (b.onClick) b.onClick();
+        };
+        act.appendChild(btn);
+      });
+      backdrop.classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.remove('open');
+    }
+
+    // ================= ANTI-CHEAT ENGINE =================
+    function enableAntiCheat() {
+      examActive = true;
+      graceUntilTs = Date.now() + 3000; // 3s grace period for fullscreen prompt
+      document.body.classList.add('exam-locked');
+      updateShieldUI();
+
+      // Try requesting fullscreen on desktop (silently ignored on iOS Safari)
+      try {
+        const el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } catch (e) {}
+    }
+
+    function disableAntiCheat() {
+      examActive = false;
+      clearTimeout(blurCheckTimeout);
+      document.body.classList.remove('exam-locked');
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function updateShieldUI() {
+      const el = document.getElementById('exam-shield');
+      if (!el) return;
+      if (violations === 0) {
+        el.className = 'shield-badge';
+        el.textContent = `🛡️ Anti-Cheat: ปกติ (0/${maxViolations})`;
+      } else if (violations < maxViolations - 1) {
+        el.className = 'shield-badge warn';
+        el.textContent = `⚠️ เตือนสลับจอ: ${violations}/${maxViolations}`;
+      } else {
+        el.className = 'shield-badge danger';
+        el.textContent = `🚨 เตือนครั้งสุดท้าย: ${violations}/${maxViolations}`;
+      }
+    }
+
+    function recordViolation(reasonText) {
+      if (!examActive || isSubmitting) return;
+      const now = Date.now();
+      if (now < graceUntilTs) return;
+      if (now - lastViolationTs < 2500) return; // debounce so Alt+Tab counts once, not twice
+      lastViolationTs = now;
+
+      violations++;
+      updateShieldUI();
+
+      // Log violation to server immediately so refreshing cannot wipe warning count
+      if (agentData && sessionToken) {
+        const pingUrl = `${WEB_APP_URL}?action=logCheat&agentId=${encodeURIComponent(agentData.agentId)}&token=${encodeURIComponent(sessionToken)}&reason=${encodeURIComponent(reasonText)}`;
+        fetch(pingUrl).catch(() => {});
+      }
+
+      if (violations >= maxViolations) {
+        openModal({
+          icon: '🚨',
+          title: 'ตรวจพบการละเมิดกติกาครบกำหนด!',
+          bodyHtml: `คุณออกจากหน้าจอสอบ/ละเมิดกติกาครบ <strong>${violations}/${maxViolations} ครั้ง</strong> (${reasonText})<br>ระบบจำเป็นต้อง<strong>ยุติการสอบรอบนี้ทันที</strong>และบันทึกประวัติแจ้งครูผู้สอน`,
+          mode: 'warn-mode',
+          buttons: [
+            { text: 'รับทราบ', cls: 'btn-primary', onClick: () => submitRemedialExam('cheat') }
+          ]
+        });
+        setTimeout(() => {
+          if (!isSubmitting && examActive) {
+            closeModal();
+            submitRemedialExam('cheat');
+          }
+        }, 2500);
+      } else {
+        const left = maxViolations - violations;
+        openModal({
+          icon: '⚠️',
+          title: `คำเตือน Anti-Cheat (ครั้งที่ ${violations}/${maxViolations})`,
+          bodyHtml: `ระบบตรวจพบ: <strong>${reasonText}</strong><br>ห้ามสลับแท็บ เปิดแอปอื่น หรือแบ่งหน้าจอระหว่างทำข้อสอบ<br><span style="color:#b91c1c; font-weight:700;">หากพบอีก ${left} ครั้ง ระบบจะยุติการสอบและปรับตกทันที!</span>`,
+          mode: 'warn-mode',
+          buttons: [
+            {
+              text: 'กลับเข้าสู่หน้าสอบ',
+              cls: 'btn-primary',
+              onClick: () => {
+                graceUntilTs = Date.now() + 1500;
+                try {
+                  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                  }
+                } catch (e) {}
+              }
+            }
+          ]
+        });
+      }
+    }
+
+    // 1) Tab switch / minimize / mobile app switch
+    document.addEventListener('visibilitychange', () => {
+      if (examActive && document.hidden) {
+        recordViolation('สลับแท็บหรือออกจากเบราว์เซอร์');
+      }
+    });
+
+    // 2) Window focus lost (split-screen / Alt+Tab / second monitor)
+    window.addEventListener('blur', () => {
+      if (!examActive || isSubmitting) return;
+      clearTimeout(blurCheckTimeout);
+      blurCheckTimeout = setTimeout(() => {
+        if (examActive && !isSubmitting && !document.hasFocus()) {
+          recordViolation('สลับหน้าต่างหรือแบ่งหน้าจอ');
+        }
+      }, 300);
+    });
+
+    // 3) Fullscreen exit on desktop
+    document.addEventListener('fullscreenchange', () => {
+      if (examActive && !isSubmitting && !document.fullscreenElement) {
+        recordViolation('ออกจากโหมดเต็มหน้าจอ (Fullscreen)');
+      }
+    });
+
+    // 4) Block Copy / Cut / Paste / Right-Click / Drag
+    ['contextmenu', 'copy', 'cut', 'paste', 'dragstart'].forEach(evt => {
+      document.addEventListener(evt, (e) => {
+        if (examActive) {
+          e.preventDefault();
+          if (evt === 'copy' || evt === 'cut') {
+            recordViolation('พยายามคัดลอกข้อความข้อสอบ');
+          }
+        }
+      });
+    });
+
+    // 5) Block DevTools / View Source / Copy / Print shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (!examActive) return;
+      const k = (e.key || '').toLowerCase();
+      const ctrl = e.ctrlKey || e.metaKey;
+      if (
+        e.key === 'F12' ||
+        e.key === 'PrintScreen' ||
+        (ctrl && ['c', 'x', 'v', 'u', 's', 'p', 'a'].includes(k)) ||
+        (ctrl && e.shiftKey && ['i', 'j', 'c'].includes(k))
+      ) {
+        e.preventDefault();
+        if (e.key === 'F12' || (ctrl && e.shiftKey && ['i', 'j', 'c'].includes(k)) || (ctrl && k === 'u')) {
+          recordViolation('พยายามเปิดเครื่องมือตรวจสอบโค้ด (DevTools)');
+        }
+      }
+    });
+
+    // 6) Warn before closing/reloading mid-exam
+    window.addEventListener('beforeunload', (e) => {
+      if (examActive && !isSubmitting) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
     // ================= INIT & AUTH =================
     document.addEventListener('DOMContentLoaded', () => {
       const stored = localStorage.getItem('agentData');
@@ -663,7 +917,7 @@
           agentData = JSON.parse(stored);
           if (agentData && agentData.agentId) {
             document.getElementById('btn-top-logout').style.display = 'inline-block';
-            showView('view-loading');
+            showLoading('กำลังตรวจสอบผลสอบล่าสุด...', 'เชื่อมต่อฐานข้อมูลโรงเรียน');
             syncAndRender(agentData.agentId);
             return;
           }
@@ -723,7 +977,6 @@
           showView('view-login');
         }
       } catch (err) {
-        // Fallback to cached data if offline temporarily
         if (agentData) renderStatusDashboard();
         else showView('view-login');
       }
@@ -740,6 +993,7 @@
     }
 
     function logoutUser() {
+      disableAntiCheat();
       clearInterval(cooldownTimerId);
       clearInterval(examTimerId);
       localStorage.removeItem('agentData');
@@ -752,10 +1006,13 @@
 
     // ================= STATUS DASHBOARD =================
     function renderStatusDashboard() {
+      disableAntiCheat();
       clearInterval(cooldownTimerId);
       showView('view-status');
 
-      const cfg = agentData.remedyConfig || { passScore: 10, remedyCap: 10, passPercent: 80, cooldownMinutes: 5 };
+      const cfg = agentData.remedyConfig || { passScore: 10, remedyCap: 10, passPercent: 80, timeLimitMinutes: 20, cooldownMinutes: 5, maxViolations: 3 };
+      maxViolations = cfg.maxViolations || 3;
+
       const fullName = [agentData.firstName, agentData.lastName].filter(Boolean).join(' ');
       document.getElementById('st-name').textContent = fullName || agentData.firstName || '-';
       const metaParts = [`รหัสนักเรียน: ${agentData.agentId}`];
@@ -782,7 +1039,7 @@
       boxFinal.className = 'score-box';
       studyWrap.style.display = 'none';
 
-      // Case 1: Not yet graded
+      // Case 1: Not graded yet
       if (!hasOrig) {
         document.getElementById('val-orig').textContent = 'รอประกาศ';
         document.getElementById('val-remedy').textContent = '-';
@@ -800,7 +1057,7 @@
         return;
       }
 
-      // Case 2: Passed on first attempt (>= 10)
+      // Case 2: Passed on normal attempt
       if (origScore >= cfg.passScore) {
         document.getElementById('val-orig').textContent = `${origScore} / 20`;
         document.getElementById('val-remedy').textContent = 'ไม่ต้องสอบ';
@@ -820,7 +1077,7 @@
         return;
       }
 
-      // Case 3: Failed originally (< 10), but already passed remedial (>= 10)
+      // Case 3: Passed remedial
       if (hasRem && remScore >= cfg.passScore) {
         const eff = Math.max(origScore, remScore);
         document.getElementById('val-orig').textContent = `${origScore} / 20`;
@@ -840,7 +1097,7 @@
         return;
       }
 
-      // Case 4: Failed (< 10) and needs remedial exam
+      // Case 4: Failed & needs remedial
       document.getElementById('val-orig').textContent = `${origScore} / 20`;
       document.getElementById('val-remedy').textContent = attempts > 0 ? 'ยังไม่ผ่าน' : 'ยังไม่สอบ';
       document.getElementById('val-effective').textContent = `${origScore} / 20`;
@@ -854,17 +1111,27 @@
       badge.textContent = 'ต้องสอบแก้ตัวกลางภาค';
       studyWrap.style.display = 'block';
 
+      const btnLabel = agentData.hasActiveSession
+        ? 'เข้าทำข้อสอบแก้ตัวชุดเดิมต่อ (เวลาเดินต่อเนื่อง)'
+        : `เริ่มทำแบบทดสอบแก้ตัว (20 ข้อ / ${cfg.timeLimitMinutes || 20} นาที)`;
+
       let html = `
         <div class="notice-box notice-fail">
           <strong>คะแนนสอบกลางภาคยังไม่ผ่านเกณฑ์ (${origScore} / 20 คะแนน)</strong><br>
           กรุณาเข้าทำแบบทดสอบแก้ตัวออนไลน์ด้านล่างเพื่อปรับคะแนนกลางภาคให้ผ่านเกณฑ์ขั้นต่ำ <strong>${cfg.remedyCap} / 20 คะแนน</strong>
         </div>
-        <h3 style="font-size:15.5px; color:var(--navy); margin-bottom:4px;">กติกาการสอบแก้ตัวอัตโนมัติ</h3>
+
+        <div class="anticheat-banner">
+          <strong>🛡️ ระบบป้องกันการทุจริต (Anti-Cheat System) เปิดใช้งานระหว่างสอบ:</strong><br>
+          • <strong>ตรวจจับการสลับหน้าจอ/แอป:</strong> ห้ามสลับแท็บ เปิดแอปอื่น หรือแบ่งหน้าจอ (เตือนครบ <strong>${maxViolations} ครั้ง</strong> ยุติการสอบและปรับตกทันที)<br>
+          • <strong>ห้ามคัดลอกและตรวจให้คะแนนฝั่งเซิร์ฟเวอร์:</strong> ปิดการคลุมดำ คัดลอก คลิกขวา และไม่ส่งเฉลยมาที่เครื่องผู้สอบ<br>
+          • <strong>ล็อกชุดข้อสอบ (กันรีเฟรช):</strong> หากรีเฟรชหน้าเว็บกลางคันจะได้ข้อสอบชุดเดิมและนับเวลาต่อเนื่อง พร้อมบันทึกประวัติแจ้งครูผู้สอนทุกครั้ง
+        </div>
+
         <ul class="rules-list">
-          <li><span>1.</span><span>ระบบจะ<strong>สุ่มข้อสอบ 20 ข้อ</strong> จากคลังบทที่ 1–4 (บทละ 5 ข้อ) พร้อม<strong>สลับลำดับข้อและสลับตัวเลือก A–D ใหม่ทุกครั้ง</strong></span></li>
-          <li><span>2.</span><span>กำหนดเวลาทำข้อสอบ <strong>20 นาที</strong> และต้องทำได้ <strong>${cfg.passPercent}% ขึ้นไป (อย่างน้อย 16 / 20 ข้อ)</strong> จึงจะถือว่าผ่าน</span></li>
-          <li><span>3.</span><span>เมื่อสอบผ่าน ระบบจะบันทึกคะแนนแก้ตัวเป็น <strong>${cfg.remedyCap} / 20 คะแนน</strong> ลงฐานข้อมูลอัตโนมัติทันที</span></li>
-          <li><span>4.</span><span>หากยังไม่ผ่านเกณฑ์ ระบบจะติดเวลาพักทบทวน (Cooldown) <strong>${cfg.cooldownMinutes} นาที</strong> ก่อนอนุญาตให้เริ่มสอบรอบใหม่</span></li>
+          <li><span>1.</span><span>สุ่มข้อสอบจากเซิร์ฟเวอร์ <strong>20 ข้อ</strong> (บทที่ 1–4 บทละ 5 ข้อ) สลับข้อและสลับตัวเลือก A–D ใหม่ทุกชุด</span></li>
+          <li><span>2.</span><span>กำหนดเวลา <strong>${cfg.timeLimitMinutes || 20} นาที</strong> ต้องทำได้ <strong>${cfg.passPercent}% ขึ้นไป (อย่างน้อย 16 / 20 ข้อ)</strong> จึงจะผ่านและปรับคะแนนเป็น <strong>${cfg.remedyCap} / 20</strong></span></li>
+          <li><span>3.</span><span>หากไม่ผ่านเกณฑ์หรือถูกยุติการสอบ ระบบจะติดเวลาพักทบทวน (Cooldown) <strong>${cfg.cooldownMinutes} นาที</strong> ก่อนสอบรอบใหม่</span></li>
         </ul>
       `;
 
@@ -879,16 +1146,13 @@
       }
 
       html += `
-        <button id="btn-start-remedy" class="btn btn-primary btn-block" style="padding:13px 20px; font-size:15.5px;" onclick="startRemedialExam()" ${cooldownSec > 0 ? 'disabled' : ''}>
-          ${cooldownSec > 0 ? 'รอหมดเวลาพักทบทวน (' + formatMMSS(cooldownSec) + ')' : 'เริ่มทำแบบทดสอบแก้ตัว (20 ข้อ / 20 นาที)'}
+        <button id="btn-start-remedy" class="btn btn-primary btn-block" style="padding:13px 20px; font-size:15.5px;" onclick="requestStartRemedy()" ${cooldownSec > 0 ? 'disabled' : ''}>
+          ${cooldownSec > 0 ? 'รอหมดเวลาพักทบทวน (' + formatMMSS(cooldownSec) + ')' : btnLabel}
         </button>
       `;
 
       statusBody.innerHTML = html;
-
-      if (cooldownSec > 0) {
-        startCooldownTicker();
-      }
+      if (cooldownSec > 0) startCooldownTicker();
     }
 
     function startCooldownTicker() {
@@ -913,74 +1177,92 @@
       }, 1000);
     }
 
-    // ================= RANDOMIZED REMEDIAL EXAM ENGINE =================
-    function shuffleArray(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function generateRandomizedExam() {
-      // Pick 5 random questions per unit (Units 1-4) = 20 questions, shuffle order & shuffle A-D options
-      let picked = [];
-      for (let u = 1; u <= 4; u++) {
-        const unitPool = shuffleArray(REMEDY_POOL.filter(item => item.unit === u));
-        picked.push(...unitPool.slice(0, 5));
-      }
-      picked = shuffleArray(picked);
-
-      const letters = ['A', 'B', 'C', 'D'];
-      return picked.map((item, idx) => {
-        const indexedOpts = item.opts.map((text, oi) => ({
-          text,
-          isCorrect: oi === item.correctIdx
-        }));
-        const shuffledOpts = shuffleArray(indexedOpts);
-        const optsMap = {};
-        let ansLetter = 'A';
-        shuffledOpts.forEach((o, oi) => {
-          optsMap[letters[oi]] = o.text;
-          if (o.isCorrect) ansLetter = letters[oi];
-        });
-        return {
-          seq: idx + 1,
-          unit: item.unit,
-          q: item.q,
-          opts: optsMap,
-          ans: ansLetter
-        };
-      });
-    }
-
-    function startRemedialExam() {
-      if (cooldownSec > 0) return;
+    // ================= SERVER-BACKED REMEDIAL EXAM =================
+    async function requestStartRemedy() {
+      if (cooldownSec > 0 || !agentData) return;
       clearInterval(cooldownTimerId);
       clearInterval(examTimerId);
 
-      examQuestions = generateRandomizedExam();
-      examAnswers = {};
-      examFlags = new Set();
-      examIdx = 0;
-      examSecLeft = 20 * 60;
-      isSubmitting = false;
+      showLoading('กำลังสุ่มชุดข้อสอบจากเซิร์ฟเวอร์...', 'เปิดใช้งานระบบป้องกันการทุจริต (Anti-Cheat)');
 
-      showView('view-exam');
-      updateExamTimerUI();
-      renderExamQuestion();
-      renderExamNav();
+      try {
+        const url = `${WEB_APP_URL}?action=startRemedy&agentId=${encodeURIComponent(agentData.agentId)}`;
+        const res = await fetch(url);
+        const result = await res.json();
 
-      examTimerId = setInterval(() => {
-        examSecLeft--;
-        updateExamTimerUI();
-        if (examSecLeft <= 0) {
-          clearInterval(examTimerId);
-          alert('หมดเวลาทำข้อสอบ 20 นาทีแล้ว ระบบจะส่งคำตอบให้อัตโนมัติ');
-          submitRemedialExam();
+        if (result.status === 'success') {
+          sessionToken = result.sessionToken;
+          examQuestions = result.questions || [];
+          examAnswers = {};
+          examFlags = new Set();
+          examIdx = 0;
+          examSecLeft = parseInt(result.timeRemainingSec) || 1200;
+          violations = parseInt(result.violations) || 0;
+          maxViolations = parseInt(result.maxViolations) || 3;
+          isSubmitting = false;
+
+          buildWatermark();
+          showView('view-exam');
+          enableAntiCheat();
+          updateExamTimerUI();
+          renderExamQuestion();
+          renderExamNav();
+          document.getElementById('exam-done-count').textContent = '0';
+
+          if (result.resumed) {
+            openModal({
+              icon: 'ℹ️',
+              title: 'ดึงชุดข้อสอบเดิมกลับมาให้แล้ว',
+              bodyHtml: `ระบบตรวจพบว่าคุณมีรอบสอบที่ยังทำไม่เสร็จ จึงโหลดข้อสอบชุดเดิมพร้อมเวลาที่เหลือจริง (<strong>${formatMMSS(examSecLeft)}</strong>) และคำเตือนสะสม <strong>${violations}/${maxViolations}</strong>`,
+              mode: 'confirm-mode',
+              buttons: [{ text: 'ทำข้อสอบต่อ', cls: 'btn-primary' }]
+            });
+          }
+
+          examTimerId = setInterval(() => {
+            examSecLeft--;
+            updateExamTimerUI();
+            if (examSecLeft <= 0) {
+              clearInterval(examTimerId);
+              submitRemedialExam('timeout');
+            }
+          }, 1000);
+        } else if (result.status === 'cooldown') {
+          agentData.cooldownRemainingSec = result.cooldownRemainingSec || 300;
+          localStorage.setItem('agentData', JSON.stringify(agentData));
+          renderStatusDashboard();
+        } else {
+          renderStatusDashboard();
+          openModal({
+            icon: '❌',
+            title: 'ไม่สามารถเริ่มสอบได้',
+            bodyHtml: result.message || 'กรุณาลองใหม่อีกครั้ง',
+            mode: 'warn-mode',
+            buttons: [{ text: 'ปิด', cls: 'btn-primary' }]
+          });
         }
-      }, 1000);
+      } catch (err) {
+        renderStatusDashboard();
+        openModal({
+          icon: '❌',
+          title: 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ',
+          bodyHtml: 'กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองกดเริ่มสอบใหม่อีกครั้ง',
+          mode: 'warn-mode',
+          buttons: [{ text: 'ตกลง', cls: 'btn-primary' }]
+        });
+      }
+    }
+
+    function buildWatermark() {
+      const wm = document.getElementById('exam-watermark');
+      wm.innerHTML = '';
+      const label = `${agentData.agentId} ${agentData.firstName}`;
+      for (let i = 0; i < 18; i++) {
+        const span = document.createElement('span');
+        span.className = 'watermark-item';
+        span.textContent = label;
+        wm.appendChild(span);
+      }
     }
 
     function updateExamTimerUI() {
@@ -1044,7 +1326,7 @@
 
     function moveExam(delta) {
       if (delta === 1 && examIdx === examQuestions.length - 1) {
-        confirmSubmitRemedy();
+        openSubmitModal();
         return;
       }
       const next = examIdx + delta;
@@ -1055,96 +1337,136 @@
       }
     }
 
-    function confirmSubmitRemedy() {
+    function openSubmitModal() {
       if (isSubmitting) return;
       const done = Object.keys(examAnswers).length;
-      const msg = done < 20
-        ? `คุณตอบไปแล้ว ${done} จาก 20 ข้อ (ยังว่างอีก ${20 - done} ข้อ) ยืนยันส่งคำตอบตอนนี้หรือไม่?`
-        : 'คุณตอบครบทั้ง 20 ข้อแล้ว ยืนยันส่งคำตอบเพื่อบันทึกผลทันทีหรือไม่?';
-      if (confirm(msg)) submitRemedialExam();
+      const bodyHtml = done < 20
+        ? `คุณตอบไปแล้ว <strong>${done} / 20 ข้อ</strong> (ยังว่างอีก ${20 - done} ข้อ)<br>ยืนยันส่งคำตอบให้เซิร์ฟเวอร์ตรวจคะแนนตอนนี้หรือไม่?`
+        : 'คุณตอบครบทั้ง <strong>20 ข้อ</strong> แล้ว ยืนยันส่งคำตอบเพื่อตรวจคะแนนทันทีหรือไม่?';
+      openModal({
+        icon: '📝',
+        title: 'ยืนยันการส่งคำตอบ',
+        bodyHtml,
+        mode: 'confirm-mode',
+        buttons: [
+          { text: 'กลับไปตรวจทาน', cls: 'btn-outline' },
+          { text: 'ยืนยันส่งคำตอบ', cls: 'btn-success', onClick: () => submitRemedialExam('normal') }
+        ]
+      });
     }
 
-    async function submitRemedialExam() {
+    async function submitRemedialExam(reason) {
       if (isSubmitting) return;
       isSubmitting = true;
+      disableAntiCheat();
       clearInterval(examTimerId);
 
-      // Compute score & unit breakdown (without ever showing individual answer keys)
-      let totalCorrect = 0;
-      const unitRight = { 1: 0, 2: 0, 3: 0, 4: 0 };
-      examQuestions.forEach(q => {
-        if (examAnswers[q.seq] === q.ans) {
-          totalCorrect++;
-          unitRight[q.unit]++;
-        }
-      });
+      // Build ordered 20-answer string (A,B,,D,...) to send to server for grading
+      const ordered = [];
+      for (let i = 1; i <= 20; i++) {
+        ordered.push(examAnswers[i] || '');
+      }
+      const answersStr = ordered.join(',');
 
-      showView('view-loading');
+      showLoading('กำลังส่งคำตอบให้เซิร์ฟเวอร์ตรวจคะแนน...', 'กรุณาอย่าปิดหน้าต่างนี้');
 
       try {
-        const url = `${WEB_APP_URL}?action=submitRemedy&agentId=${encodeURIComponent(agentData.agentId)}&correctCount=${totalCorrect}&totalQuestions=20`;
+        const url = `${WEB_APP_URL}?action=submitRemedy&agentId=${encodeURIComponent(agentData.agentId)}&token=${encodeURIComponent(sessionToken)}&answers=${encodeURIComponent(answersStr)}&violations=${violations}&reason=${encodeURIComponent(reason || 'normal')}`;
         const res = await fetch(url);
         const result = await res.json();
 
         if (result.status === 'success') {
-          if (result.passed) {
-            agentData.midtermRemedy = result.remedyScore;
-          }
+          if (result.passed) agentData.midtermRemedy = result.remedyScore;
           agentData.remedyStatus = result.remedyStatus;
           agentData.remedyAttempts = result.remedyAttempts;
           agentData.cooldownRemainingSec = result.cooldownRemainingSec || 0;
+          agentData.hasActiveSession = false;
           localStorage.setItem('agentData', JSON.stringify(agentData));
-
-          renderRemedialResult(result, unitRight);
-        } else if (result.status === 'cooldown') {
-          agentData.cooldownRemainingSec = result.cooldownRemainingSec || 300;
-          localStorage.setItem('agentData', JSON.stringify(agentData));
-          alert(result.message || 'ยังไม่ครบเวลาพักทบทวน');
-          renderStatusDashboard();
+          sessionToken = null;
+          renderRemedialResult(result);
         } else {
-          alert('ไม่สามารถบันทึกผลได้: ' + (result.message || 'เกิดข้อผิดพลาด'));
           renderStatusDashboard();
+          openModal({
+            icon: '❌',
+            title: 'บันทึกผลไม่สำเร็จ',
+            bodyHtml: result.message || 'กรุณารีเฟรชและตรวจสอบสถานะอีกครั้ง',
+            mode: 'warn-mode',
+            buttons: [{ text: 'ตกลง', cls: 'btn-primary' }]
+          });
         }
       } catch (err) {
-        alert('เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล กรุณาลองส่งใหม่อีกครั้ง');
         isSubmitting = false;
         showView('view-exam');
+        enableAntiCheat();
+        openModal({
+          icon: '⚠️',
+          title: 'การเชื่อมต่อขัดข้อง',
+          bodyHtml: 'ส่งคำตอบไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดปุ่ม <strong>"ส่งคำตอบ"</strong> ใหม่อีกครั้ง',
+          mode: 'warn-mode',
+          buttons: [{ text: 'รับทราบ', cls: 'btn-primary' }]
+        });
       }
     }
 
-    function renderRemedialResult(result, unitRight) {
+    function renderRemedialResult(result) {
       showView('view-result');
       const pct = result.percent;
       const passed = result.passed;
+      const cheated = result.cheatTerminated;
+      const minsUsed = Math.floor((result.elapsedSec || 0) / 60);
+      const secsUsed = (result.elapsedSec || 0) % 60;
 
+      if (cheated) {
+        document.getElementById('res-badge-wrap').innerHTML =
+          `<span class="badge badge-fail" style="font-size:14.5px; padding:6px 16px;">🚨 ยุติการสอบ (ละเมิดกฎ Anti-Cheat ครบ ${result.violations}/${result.maxViolations} ครั้ง)</span>`;
+        const scoreEl = document.getElementById('res-score-big');
+        scoreEl.textContent = 'ปรับตก (DISQUALIFIED)';
+        scoreEl.style.color = 'var(--crimson)';
+        scoreEl.style.fontSize = '28px';
+        document.getElementById('res-summary-line').textContent =
+          `การสอบแก้ตัวครั้งที่ ${result.remedyAttempts} • บันทึกประวัติแจ้งครูผู้สอนแล้ว`;
+        const mins = Math.ceil((result.cooldownRemainingSec || 300) / 60);
+        document.getElementById('res-message-box').innerHTML = `
+          <div class="notice-box notice-fail">
+            <strong>ระบบยุติการสอบอัตโนมัติเนื่องจากสลับหน้าจอ/ละเมิดกติกาครบกำหนด</strong><br>
+            กรุณารอเวลาพักทบทวน <strong>${mins} นาที</strong> ก่อนเริ่มทำข้อสอบสุ่มชุดใหม่ และห้ามสลับแท็บหรือออกจากหน้าจอระหว่างสอบ
+          </div>`;
+        document.getElementById('res-bars-wrap').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('res-bars-wrap').style.display = 'block';
       document.getElementById('res-badge-wrap').innerHTML = passed
         ? `<span class="badge badge-pass" style="font-size:14.5px; padding:6px 16px;">✔ สอบแก้ตัวผ่านเกณฑ์ 80% แล้ว!</span>`
         : `<span class="badge badge-fail" style="font-size:14.5px; padding:6px 16px;">✕ ยังไม่ผ่านเกณฑ์ 80% (ต้องได้อย่างน้อย 16 / 20 ข้อ)</span>`;
 
       const scoreEl = document.getElementById('res-score-big');
+      scoreEl.style.fontSize = '40px';
       scoreEl.textContent = `${result.correctCount} / ${result.totalQuestions} (${pct}%)`;
       scoreEl.style.color = passed ? 'var(--green)' : 'var(--crimson)';
-      document.getElementById('res-summary-line').textContent = `การสอบแก้ตัวครั้งที่ ${result.remedyAttempts} • บันทึกผลลงฐานข้อมูลเรียบร้อยแล้ว`;
+      document.getElementById('res-summary-line').textContent =
+        `ครั้งที่ ${result.remedyAttempts} • ใช้เวลา ${minsUsed} นาที ${secsUsed} วินาที • เตือน Anti-Cheat ${result.violations} ครั้ง`;
 
       const msgBox = document.getElementById('res-message-box');
       if (passed) {
         msgBox.innerHTML = `
           <div class="notice-box notice-pass">
-            <strong>ยินดีด้วย!</strong> ระบบได้ปรับคะแนนสอบกลางภาคของคุณเป็น <strong>${result.remedyScore} / 20 คะแนน</strong> ในฐานข้อมูลของคุณครูเรียบร้อยแล้ว
+            <strong>ยินดีด้วย!</strong> เซิร์ฟเวอร์ตรวจคะแนนและปรับคะแนนสอบกลางภาคของคุณเป็น <strong>${result.remedyScore} / 20 คะแนน</strong> เรียบร้อยแล้ว
           </div>`;
       } else {
         const mins = Math.ceil((result.cooldownRemainingSec || 300) / 60);
         msgBox.innerHTML = `
           <div class="notice-box notice-wait">
             <strong>ยังไม่ถึงเกณฑ์ 80%</strong> (ขาดอีก ${16 - result.correctCount} ข้อ)<br>
-            กรุณาพักทบทวนเนื้อหา <strong>${mins} นาที</strong> ก่อนเริ่มทำข้อสอบสุ่มชุดใหม่ โดยเน้นทบทวนหน่วยการเรียนรู้ที่ได้คะแนนน้อยด้านล่าง
+            กรุณาพักทบทวนเนื้อหา <strong>${mins} นาที</strong> ก่อนเริ่มทำข้อสอบสุ่มชุดใหม่ โดยเน้นหน่วยการเรียนรู้ที่ได้คะแนนน้อยด้านล่าง
           </div>`;
       }
 
       const barsDiv = document.getElementById('res-unit-bars');
       barsDiv.innerHTML = '';
+      const ur = result.unitRight || { 1: 0, 2: 0, 3: 0, 4: 0 };
       [1, 2, 3, 4].forEach(u => {
-        const c = unitRight[u];
+        const c = ur[u] || 0;
         const upct = Math.round((c / 5) * 100);
         const cls = c >= 4 ? 'good-bar' : c >= 3 ? 'mid-bar' : '';
         barsDiv.innerHTML += `
