@@ -187,11 +187,19 @@
             document.getElementById('display-formative').innerText = `${totalFormative} / 50`;
 
             const midRaw = agentData.midtermScore;
+            const remRaw = agentData.midtermRemedy;
             const finRaw = agentData.finalScore;
             const examLine = document.getElementById('exam-score-line');
-            if (hasScore(midRaw) || hasScore(finRaw)) {
+            if (hasScore(midRaw) || hasScore(remRaw) || hasScore(finRaw)) {
                 const parts = [];
-                if (hasScore(midRaw)) parts.push(`กลางภาค ${midRaw}/20`);
+                if (hasScore(midRaw) || hasScore(remRaw)) {
+                    const mNum = hasScore(midRaw) && !isNaN(Number(midRaw)) ? Number(midRaw) : 0;
+                    const rNum = hasScore(remRaw) && !isNaN(Number(remRaw)) ? Number(remRaw) : 0;
+                    const effMid = Math.max(mNum, rNum);
+                    if (rNum >= 10 && mNum < 10) parts.push(`กลางภาค ${effMid}/20 (แก้ตัวผ่าน)`);
+                    else if (hasScore(midRaw) && mNum < 10) parts.push(`กลางภาค ${mNum}/20 (รอสอบแก้ตัว)`);
+                    else parts.push(`กลางภาค ${effMid}/20`);
+                }
                 if (hasScore(finRaw)) parts.push(`ปลายภาค ${finRaw}/30`);
                 document.getElementById('display-exam').innerText = parts.join(' | ');
                 examLine.style.display = 'block';
