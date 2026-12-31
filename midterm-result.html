@@ -43,6 +43,12 @@
       user-select: none;
       -webkit-touch-callout: none;
     }
+    /* Allow editing text ONLY inside the final written textarea */
+    body.exam-locked textarea.written-input {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      user-select: text;
+    }
     h1, h2, h3, h4, .heading-font { font-family: 'Prompt', 'Sarabun', sans-serif; }
 
     /* Topbar */
@@ -390,6 +396,67 @@
     .opt-btn.selected { border-color: var(--blue); background: var(--blue-soft); }
     .opt-btn.selected .opt-key { background: var(--blue); color: #fff; }
 
+    /* Written Final Comprehension Question (#21) */
+    .written-sentence-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--crimson-border);
+      border-left: 5px solid var(--crimson);
+      border-radius: 9px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .written-prompt-text {
+      font-size: 15px;
+      color: var(--slate);
+      margin-bottom: 12px;
+    }
+    textarea.written-input {
+      width: 100%;
+      min-height: 130px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: var(--navy);
+      background: #fff;
+      resize: vertical;
+      outline: none;
+      transition: 0.15s;
+    }
+    textarea.written-input:focus {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(153,27,27,0.08);
+    }
+    .written-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 13.5px;
+    }
+    .char-pill {
+      font-family: 'Prompt', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+    .char-pill.ready {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
     .nav-grid {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
@@ -413,7 +480,29 @@
     .nav-dot.answered { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
     .nav-dot.flagged::after { content: "●"; position: absolute; top: -3px; right: 3px; font-size: 9px; color: #d97706; }
 
-    /* Custom Modal (replaces native alert/confirm so window.blur never false-fires!) */
+    .nav-written-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1.5px dashed var(--crimson);
+      background: var(--crimson-soft);
+      color: var(--crimson-dark);
+      font-family: 'Prompt', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .nav-written-btn.current { background: var(--crimson); color: #fff; border-style: solid; }
+    .nav-written-btn.ready:not(.current) {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+      border-style: solid;
+    }
+
+    /* Custom Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -428,7 +517,7 @@
     .modal-box {
       background: #fff;
       border-radius: 14px;
-      max-width: 440px;
+      max-width: 450px;
       width: 100%;
       padding: 24px 22px;
       text-align: center;
@@ -449,6 +538,16 @@
     .bar-fill { height: 100%; background: var(--crimson); border-radius: 999px; transition: width 0.5s ease; }
     .bar-fill.good-bar { background: var(--green); }
     .bar-fill.mid-bar { background: #d97706; }
+
+    .written-saved-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 14px;
+    }
 
     .footer-note { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 24px; }
   </style>
@@ -479,7 +578,7 @@
         </p>
         <div class="form-group">
           <label for="login-id">รหัสนักเรียน (Student ID)</label>
-          <input type="text" id="login-id" placeholder="เช่น 12345" autocomplete="off">
+          <input type="text" id="login-id" placeholder="เช่น 11699" autocomplete="off">
         </div>
         <div class="form-group">
           <label for="login-name">ชื่อจริงภาษาไทย (ไม่ต้องใส่คำนำหน้า)</label>
@@ -583,13 +682,13 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: REMEDIAL EXAM (ANTI-CHEAT PROTECTED) ==================== -->
+    <!-- ==================== VIEW 4: REMEDIAL EXAM (20 MCQs + FINAL WRITTEN Q#21) ==================== -->
     <section id="view-exam" class="view">
       <div class="exam-bar">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="timer-badge" id="exam-timer">20:00</span>
           <span class="shield-badge" id="exam-shield">🛡️ Anti-Cheat: ปกติ (0/3)</span>
-          <span style="font-size:13.5px; color:var(--slate);">ตอบแล้ว <strong id="exam-done-count">0</strong>/20</span>
+          <span style="font-size:13.5px; color:var(--slate);">ปรนัย <strong id="exam-done-count">0</strong>/20 • ข้อวัดใจ <strong id="exam-written-state" style="color:var(--amber);">ยังไม่ครบ</strong></span>
         </div>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-outline btn-sm" id="exam-flag-btn" onclick="toggleExamFlag()">⚑ ติดธงทวน</button>
@@ -600,16 +699,47 @@
       <div class="card">
         <div class="watermark-layer" id="exam-watermark"></div>
         <div class="exam-card-content">
-          <div class="q-meta">
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <strong id="exam-counter" class="heading-font" style="color:var(--crimson);">ข้อที่ 1 / 20</strong>
-              <span id="exam-unit-tag" class="badge badge-unit">Unit 1</span>
+          <!-- MCQ Panel (Questions 1-20) -->
+          <div id="exam-mcq-panel">
+            <div class="q-meta">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <strong id="exam-counter" class="heading-font" style="color:var(--crimson);">ข้อที่ 1 / 20</strong>
+                <span id="exam-unit-tag" class="badge badge-unit">Unit 1</span>
+              </div>
+              <span style="font-size:12.5px; color:var(--muted);">ห้ามสลับแท็บ / ห้ามคัดลอกข้อความ (ครบ 3 ครั้ง ยุติสอบทันที)</span>
             </div>
-            <span style="font-size:12.5px; color:var(--muted);">ห้ามสลับแท็บ / ห้ามคัดลอกข้อความ (ครบ 3 ครั้ง ยุติสอบทันที)</span>
+            <div id="exam-q-text" class="q-text"></div>
+            <div id="exam-opts" class="opt-list"></div>
           </div>
-          <div id="exam-q-text" class="q-text"></div>
-          <div id="exam-opts" class="opt-list"></div>
-          <div style="display:flex; justify-content:space-between; margin-top:16px; gap:10px;">
+
+          <!-- Written Final Question Panel (Question 21) -->
+          <div id="exam-written-panel" style="display:none;">
+            <div class="q-meta">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <strong class="heading-font" style="color:var(--crimson);">ข้อที่ 21: ข้อวัดใจสุดท้าย (บังคับพิมพ์ก่อนส่ง)</strong>
+                <span id="written-unit-tag" class="badge badge-unit">Unit 1</span>
+              </div>
+              <span style="font-size:12.5px; color:var(--crimson); font-weight:600;">🚫 ปิดการวางข้อความ (Paste) — ต้องพิมพ์ด้วยตนเอง</span>
+            </div>
+
+            <div class="written-sentence-box" id="written-sentence">""</div>
+            <div class="written-prompt-text" id="written-prompt"></div>
+
+            <textarea
+              id="written-answer"
+              class="written-input"
+              maxlength="350"
+              placeholder="พิมพ์คำแปลภาษาไทยของประโยคด้านบน พร้อมอธิบายเหตุผลสั้นๆ ว่าทำไมจึงเลือกแปลแบบนี้..."
+              oninput="handleWrittenInput()"
+            ></textarea>
+
+            <div class="written-status-bar">
+              <span class="char-pill" id="written-char-pill">พิมพ์แล้ว 0 / 30 ตัวอักษรขึ้นไป</span>
+              <span style="font-size:12.5px; color:var(--muted);">สูงสุด 350 ตัวอักษร • ระบบจะส่งคำตอบให้คุณครูตรวจอ่านย้อนหลังในฐานข้อมูล</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:16px; gap:10px; flex-wrap:wrap;">
             <button class="btn btn-outline" id="exam-prev" onclick="moveExam(-1)">← ข้อก่อนหน้า</button>
             <button class="btn btn-primary" id="exam-next" onclick="moveExam(1)">ข้อถัดไป →</button>
           </div>
@@ -618,10 +748,13 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <strong class="heading-font" style="font-size:14px;">แผนผังข้อสอบแก้ตัว (20 ข้อ)</strong>
+          <strong class="heading-font" style="font-size:14px;">แผนผังข้อสอบแก้ตัว (20 ข้อปรนัย + 1 ข้อวัดใจสุดท้าย)</strong>
           <span style="font-size:12px; color:var(--muted);">สีฟ้า = ตอบแล้ว • จุดส้ม = ติดธงไว้ทวน</span>
         </div>
         <div id="exam-nav-grid" class="nav-grid"></div>
+        <button id="nav-written-btn" class="nav-written-btn" onclick="goToWrittenQuestion()">
+          ✍️ ข้อที่ 21: ข้อวัดใจสุดท้าย (แปลและอธิบายเหตุผล) — ยังไม่ครบเกณฑ์
+        </button>
       </div>
     </section>
 
@@ -636,8 +769,10 @@
 
         <div id="res-message-box"></div>
 
+        <div id="res-written-box" class="written-saved-box" style="display:none;"></div>
+
         <div id="res-bars-wrap" style="margin-top:16px;">
-          <h3 style="font-size:15.5px; color:var(--navy); margin-bottom:10px;">ผลคะแนนแยกตามหน่วยการเรียนรู้ (บทละ 5 ข้อ)</h3>
+          <h3 style="font-size:15.5px; color:var(--navy); margin-bottom:10px;">ผลคะแนนปรนัยแยกตามหน่วยการเรียนรู้ (บทละ 5 ข้อ)</h3>
           <div id="res-unit-bars"></div>
           <p style="font-size:12.5px; color:var(--muted); margin-top:8px;">
             หมายเหตุ: ระบบตรวจให้คะแนนฝั่งเซิร์ฟเวอร์และสงวนสิทธิ์ไม่แสดงเฉลยรายข้อ กรุณาทบทวนจากสรุปบทเรียนในหน่วยที่ได้คะแนนน้อย
@@ -655,7 +790,7 @@
     </div>
   </main>
 
-  <!-- Custom In-Page Modal (Anti-Cheat Warning / Submit Confirm) -->
+  <!-- Custom In-Page Modal -->
   <div class="modal-backdrop" id="custom-modal">
     <div class="modal-box" id="modal-box">
       <div class="modal-icon" id="modal-icon">⚠️</div>
@@ -682,14 +817,17 @@
     // Exam & Anti-Cheat State (Zero answer keys exist in frontend!)
     let examActive = false;
     let sessionToken = null;
-    let examQuestions = [];
+    let examQuestions = [];      // 20 MCQs (idx 0..19)
+    let writtenTask = null;      // Final written comprehension question (idx 20)
     let examAnswers = {};
     let examFlags = new Set();
-    let examIdx = 0;
+    let examIdx = 0;             // 0..19 = MCQ, 20 = Written Final Question
     let examSecLeft = 1200;
     let examTimerId = null;
     let isSubmitting = false;
 
+    let minWrittenChars = 30;
+    let minWrittenUnique = 10;
     let violations = 0;
     let maxViolations = 3;
     let lastViolationTs = 0;
@@ -721,7 +859,20 @@
       return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
-    // ================= CUSTOM MODAL (Prevents false blur from native alert/confirm) =================
+    function escapeHtml(str) {
+      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\x22/g, '&quot;');
+    }
+
+    function getWrittenStats() {
+      const el = document.getElementById('written-answer');
+      const raw = el ? el.value.trim() : '';
+      const cleaned = raw.replace(/\s+/g, '');
+      const unique = new Set(cleaned.split('')).size;
+      const valid = (cleaned.length >= minWrittenChars && unique >= minWrittenUnique);
+      return { raw, len: cleaned.length, unique, valid };
+    }
+
+    // ================= CUSTOM MODAL =================
     function openModal({ icon, title, bodyHtml, mode, buttons }) {
       const backdrop = document.getElementById('custom-modal');
       const box = document.getElementById('modal-box');
@@ -751,11 +902,10 @@
     // ================= ANTI-CHEAT ENGINE =================
     function enableAntiCheat() {
       examActive = true;
-      graceUntilTs = Date.now() + 3000; // 3s grace period for fullscreen prompt
+      graceUntilTs = Date.now() + 3000;
       document.body.classList.add('exam-locked');
       updateShieldUI();
 
-      // Try requesting fullscreen on desktop (silently ignored on iOS Safari)
       try {
         const el = document.documentElement;
         if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
@@ -793,13 +943,12 @@
       if (!examActive || isSubmitting) return;
       const now = Date.now();
       if (now < graceUntilTs) return;
-      if (now - lastViolationTs < 2500) return; // debounce so Alt+Tab counts once, not twice
+      if (now - lastViolationTs < 2500) return;
       lastViolationTs = now;
 
       violations++;
       updateShieldUI();
 
-      // Log violation to server immediately so refreshing cannot wipe warning count
       if (agentData && sessionToken) {
         const pingUrl = `${WEB_APP_URL}?action=logCheat&agentId=${encodeURIComponent(agentData.agentId)}&token=${encodeURIComponent(sessionToken)}&reason=${encodeURIComponent(reasonText)}`;
         fetch(pingUrl).catch(() => {});
@@ -809,7 +958,7 @@
         openModal({
           icon: '🚨',
           title: 'ตรวจพบการละเมิดกติกาครบกำหนด!',
-          bodyHtml: `คุณออกจากหน้าจอสอบ/ละเมิดกติกาครบ <strong>${violations}/${maxViolations} ครั้ง</strong> (${reasonText})<br>ระบบจำเป็นต้อง<strong>ยุติการสอบรอบนี้ทันที</strong>และบันทึกประวัติแจ้งครูผู้สอน`,
+          bodyHtml: `คุณออกจากหน้าจอสอบ/ละเมิดกติกาครบ <strong>${violations}/${maxViolations} ครั้ง</strong> (${escapeHtml(reasonText)})<br>ระบบจำเป็นต้อง<strong>ยุติการสอบรอบนี้ทันที</strong>และบันทึกประวัติแจ้งครูผู้สอน`,
           mode: 'warn-mode',
           buttons: [
             { text: 'รับทราบ', cls: 'btn-primary', onClick: () => submitRemedialExam('cheat') }
@@ -826,7 +975,7 @@
         openModal({
           icon: '⚠️',
           title: `คำเตือน Anti-Cheat (ครั้งที่ ${violations}/${maxViolations})`,
-          bodyHtml: `ระบบตรวจพบ: <strong>${reasonText}</strong><br>ห้ามสลับแท็บ เปิดแอปอื่น หรือแบ่งหน้าจอระหว่างทำข้อสอบ<br><span style="color:#b91c1c; font-weight:700;">หากพบอีก ${left} ครั้ง ระบบจะยุติการสอบและปรับตกทันที!</span>`,
+          bodyHtml: `ระบบตรวจพบ: <strong>${escapeHtml(reasonText)}</strong><br>ห้ามสลับแท็บ เปิดแอปอื่น วางข้อความ หรือแบ่งหน้าจอระหว่างสอบ<br><span style="color:#b91c1c; font-weight:700;">หากพบอีก ${left} ครั้ง ระบบจะยุติการสอบและปรับตกทันที!</span>`,
           mode: 'warn-mode',
           buttons: [
             {
@@ -846,14 +995,12 @@
       }
     }
 
-    // 1) Tab switch / minimize / mobile app switch
     document.addEventListener('visibilitychange', () => {
       if (examActive && document.hidden) {
         recordViolation('สลับแท็บหรือออกจากเบราว์เซอร์');
       }
     });
 
-    // 2) Window focus lost (split-screen / Alt+Tab / second monitor)
     window.addEventListener('blur', () => {
       if (!examActive || isSubmitting) return;
       clearTimeout(blurCheckTimeout);
@@ -864,44 +1011,48 @@
       }, 300);
     });
 
-    // 3) Fullscreen exit on desktop
     document.addEventListener('fullscreenchange', () => {
       if (examActive && !isSubmitting && !document.fullscreenElement) {
         recordViolation('ออกจากโหมดเต็มหน้าจอ (Fullscreen)');
       }
     });
 
-    // 4) Block Copy / Cut / Paste / Right-Click / Drag
-    ['contextmenu', 'copy', 'cut', 'paste', 'dragstart'].forEach(evt => {
+    // Block Copy / Cut / Paste / Drop / Right-Click
+    ['contextmenu', 'copy', 'cut', 'paste', 'drop', 'dragstart'].forEach(evt => {
       document.addEventListener(evt, (e) => {
-        if (examActive) {
-          e.preventDefault();
-          if (evt === 'copy' || evt === 'cut') {
-            recordViolation('พยายามคัดลอกข้อความข้อสอบ');
-          }
+        if (!examActive) return;
+        e.preventDefault();
+        if (evt === 'copy' || evt === 'cut') {
+          recordViolation('พยายามคัดลอกข้อความข้อสอบ');
+        } else if (evt === 'paste' || evt === 'drop') {
+          recordViolation('พยายามวางข้อความ (Paste) ลงในข้อสอบ');
         }
       });
     });
 
-    // 5) Block DevTools / View Source / Copy / Print shortcuts
     document.addEventListener('keydown', (e) => {
       if (!examActive) return;
       const k = (e.key || '').toLowerCase();
       const ctrl = e.ctrlKey || e.metaKey;
+      const inTextarea = (document.activeElement && document.activeElement.id === 'written-answer');
+
+      // Always block DevTools, PrintScreen, Copy/Cut/Paste/ViewSource/Save/Print
       if (
         e.key === 'F12' ||
         e.key === 'PrintScreen' ||
-        (ctrl && ['c', 'x', 'v', 'u', 's', 'p', 'a'].includes(k)) ||
+        (ctrl && ['c', 'x', 'v', 'u', 's', 'p'].includes(k)) ||
+        (ctrl && !inTextarea && k === 'a') ||
         (ctrl && e.shiftKey && ['i', 'j', 'c'].includes(k))
       ) {
         e.preventDefault();
         if (e.key === 'F12' || (ctrl && e.shiftKey && ['i', 'j', 'c'].includes(k)) || (ctrl && k === 'u')) {
           recordViolation('พยายามเปิดเครื่องมือตรวจสอบโค้ด (DevTools)');
+        } else if (ctrl && k === 'v') {
+          recordViolation('พยายามกดวางข้อความ (Ctrl+V)');
         }
       }
     });
 
-    // 6) Warn before closing/reloading mid-exam
     window.addEventListener('beforeunload', (e) => {
       if (examActive && !isSubmitting) {
         e.preventDefault();
@@ -1010,8 +1161,14 @@
       clearInterval(cooldownTimerId);
       showView('view-status');
 
-      const cfg = agentData.remedyConfig || { passScore: 10, remedyCap: 10, passPercent: 80, timeLimitMinutes: 20, cooldownMinutes: 5, maxViolations: 3 };
+      const cfg = agentData.remedyConfig || {
+        passScore: 10, remedyCap: 10, passPercent: 80,
+        timeLimitMinutes: 20, cooldownMinutes: 5, maxViolations: 3,
+        minWrittenChars: 30, minWrittenUnique: 10
+      };
       maxViolations = cfg.maxViolations || 3;
+      minWrittenChars = cfg.minWrittenChars || 30;
+      minWrittenUnique = cfg.minWrittenUnique || 10;
 
       const fullName = [agentData.firstName, agentData.lastName].filter(Boolean).join(' ');
       document.getElementById('st-name').textContent = fullName || agentData.firstName || '-';
@@ -1092,7 +1249,7 @@
         statusBody.innerHTML = `
           <div class="notice-box notice-pass">
             <strong>บันทึกผลสอบแก้ตัวเรียบร้อยแล้ว!</strong><br>
-            ระบบได้ปรับคะแนนสอบกลางภาคที่ใช้คำนวณเกรดเป็น <strong>${eff} / 20 คะแนน</strong> แล้ว (สอบแก้ตัวทั้งหมด ${attempts} ครั้ง • ${agentData.remedyStatus || 'ผ่านเกณฑ์ 80%'})
+            ระบบได้ปรับคะแนนสอบกลางภาคที่ใช้คำนวณเกรดเป็น <strong>${eff} / 20 คะแนน</strong> แล้ว (สอบแก้ตัวทั้งหมด ${attempts} ครั้ง • ${escapeHtml(agentData.remedyStatus || 'ผ่านเกณฑ์ 80%')})
           </div>`;
         return;
       }
@@ -1103,7 +1260,7 @@
       document.getElementById('val-effective').textContent = `${origScore} / 20`;
       document.getElementById('sub-remedy').textContent = attempts > 0
         ? (agentData.remedyStatus || `ลองแล้ว ${attempts} ครั้ง`)
-        : 'ต้องได้ 80% ขึ้นไป (16/20 ข้อ)';
+        : 'ปรนัย ≥ 80% + ข้อวัดใจสุดท้าย';
       document.getElementById('sub-effective').textContent = 'ยังไม่ผ่านเกณฑ์ขั้นต่ำ 10 คะแนน';
       boxOrig.classList.add('highlight-fail');
       boxFinal.classList.add('highlight-fail');
@@ -1113,7 +1270,7 @@
 
       const btnLabel = agentData.hasActiveSession
         ? 'เข้าทำข้อสอบแก้ตัวชุดเดิมต่อ (เวลาเดินต่อเนื่อง)'
-        : `เริ่มทำแบบทดสอบแก้ตัว (20 ข้อ / ${cfg.timeLimitMinutes || 20} นาที)`;
+        : `เริ่มทำแบบทดสอบแก้ตัว (20 ข้อปรนัย + 1 ข้อวัดใจ / ${cfg.timeLimitMinutes || 20} นาที)`;
 
       let html = `
         <div class="notice-box notice-fail">
@@ -1124,14 +1281,14 @@
         <div class="anticheat-banner">
           <strong>🛡️ ระบบป้องกันการทุจริต (Anti-Cheat System) เปิดใช้งานระหว่างสอบ:</strong><br>
           • <strong>ตรวจจับการสลับหน้าจอ/แอป:</strong> ห้ามสลับแท็บ เปิดแอปอื่น หรือแบ่งหน้าจอ (เตือนครบ <strong>${maxViolations} ครั้ง</strong> ยุติการสอบและปรับตกทันที)<br>
-          • <strong>ห้ามคัดลอกและตรวจให้คะแนนฝั่งเซิร์ฟเวอร์:</strong> ปิดการคลุมดำ คัดลอก คลิกขวา และไม่ส่งเฉลยมาที่เครื่องผู้สอบ<br>
+          • <strong>ห้ามคัดลอก/ห้ามวาง (Paste) และตรวจคะแนนฝั่งเซิร์ฟเวอร์:</strong> ปิดการคลุมดำ คัดลอก วางข้อความ คลิกขวา และไม่ส่งเฉลยมาที่เครื่องผู้สอบ<br>
           • <strong>ล็อกชุดข้อสอบ (กันรีเฟรช):</strong> หากรีเฟรชหน้าเว็บกลางคันจะได้ข้อสอบชุดเดิมและนับเวลาต่อเนื่อง พร้อมบันทึกประวัติแจ้งครูผู้สอนทุกครั้ง
         </div>
 
         <ul class="rules-list">
-          <li><span>1.</span><span>สุ่มข้อสอบจากเซิร์ฟเวอร์ <strong>20 ข้อ</strong> (บทที่ 1–4 บทละ 5 ข้อ) สลับข้อและสลับตัวเลือก A–D ใหม่ทุกชุด</span></li>
-          <li><span>2.</span><span>กำหนดเวลา <strong>${cfg.timeLimitMinutes || 20} นาที</strong> ต้องทำได้ <strong>${cfg.passPercent}% ขึ้นไป (อย่างน้อย 16 / 20 ข้อ)</strong> จึงจะผ่านและปรับคะแนนเป็น <strong>${cfg.remedyCap} / 20</strong></span></li>
-          <li><span>3.</span><span>หากไม่ผ่านเกณฑ์หรือถูกยุติการสอบ ระบบจะติดเวลาพักทบทวน (Cooldown) <strong>${cfg.cooldownMinutes} นาที</strong> ก่อนสอบรอบใหม่</span></li>
+          <li><span>1.</span><span><strong>ตอนที่ 1 (ปรนัย 20 ข้อ):</strong> สุ่มจากคลังข้อสอบกลางภาคจริง 40 ข้อ (บทที่ 1–4 บทละ 5 ข้อ) สลับข้อและตัวเลือก A–D ใหม่ทุกชุด ต้องทำได้ <strong>${cfg.passPercent}% ขึ้นไป (อย่างน้อย 16 / 20 ข้อ)</strong></span></li>
+          <li><span>2.</span><span><strong>ตอนที่ 2 (ข้อที่ 21 — ข้อวัดใจสุดท้าย):</strong> บังคับ<strong>พิมพ์แปลประโยคและอธิบายเหตุผลด้วยตนเอง</strong> (อย่างน้อย ${minWrittenChars} ตัวอักษร, ห้ามวางข้อความ) เพื่อส่งให้คุณครูตรวจอ่านย้อนหลังในระบบ</span></li>
+          <li><span>3.</span><span>กำหนดเวลารวม <strong>${cfg.timeLimitMinutes || 20} นาที</strong> หากไม่ผ่านเกณฑ์หรือถูกยุติการสอบ ระบบจะติดคูลดาวน์พักทบทวน <strong>${cfg.cooldownMinutes} นาที</strong></span></li>
         </ul>
       `;
 
@@ -1168,7 +1325,7 @@
           if (panel) panel.style.display = 'none';
           if (btn) {
             btn.disabled = false;
-            btn.textContent = 'เริ่มทำแบบทดสอบแก้ตัว (20 ข้อ / 20 นาที)';
+            btn.textContent = 'เริ่มทำแบบทดสอบแก้ตัว (20 ข้อปรนัย + 1 ข้อวัดใจ / 20 นาที)';
           }
         } else {
           if (clockEl) clockEl.textContent = formatMMSS(cooldownSec);
@@ -1193,19 +1350,29 @@
         if (result.status === 'success') {
           sessionToken = result.sessionToken;
           examQuestions = result.questions || [];
+          writtenTask = result.writtenTask || { id: 1, unit: 1, sentence: '', prompt: '' };
           examAnswers = {};
           examFlags = new Set();
           examIdx = 0;
           examSecLeft = parseInt(result.timeRemainingSec) || 1200;
           violations = parseInt(result.violations) || 0;
           maxViolations = parseInt(result.maxViolations) || 3;
+          minWrittenChars = parseInt(result.minWrittenChars) || 30;
+          minWrittenUnique = parseInt(result.minWrittenUnique) || 10;
           isSubmitting = false;
+
+          const ta = document.getElementById('written-answer');
+          if (ta) ta.value = '';
+          document.getElementById('written-unit-tag').textContent = UNIT_NAMES[writtenTask.unit] || 'Unit 1–4';
+          document.getElementById('written-sentence').textContent = `"${writtenTask.sentence}"`;
+          document.getElementById('written-prompt').textContent = writtenTask.prompt;
 
           buildWatermark();
           showView('view-exam');
           enableAntiCheat();
           updateExamTimerUI();
-          renderExamQuestion();
+          handleWrittenInput();
+          renderCurrentStep();
           renderExamNav();
           document.getElementById('exam-done-count').textContent = '0';
 
@@ -1236,7 +1403,7 @@
           openModal({
             icon: '❌',
             title: 'ไม่สามารถเริ่มสอบได้',
-            bodyHtml: result.message || 'กรุณาลองใหม่อีกครั้ง',
+            bodyHtml: escapeHtml(result.message || 'กรุณาลองใหม่อีกครั้ง'),
             mode: 'warn-mode',
             buttons: [{ text: 'ปิด', cls: 'btn-primary' }]
           });
@@ -1271,30 +1438,82 @@
       el.className = 'timer-badge' + (examSecLeft <= 180 ? ' danger' : examSecLeft <= 360 ? ' warn' : '');
     }
 
-    function renderExamQuestion() {
-      const q = examQuestions[examIdx];
-      document.getElementById('exam-counter').textContent = `ข้อที่ ${q.seq} / 20`;
-      document.getElementById('exam-unit-tag').textContent = UNIT_NAMES[q.unit];
-      document.getElementById('exam-q-text').textContent = `${q.seq}. ${q.q}`;
+    function handleWrittenInput() {
+      const st = getWrittenStats();
+      const pill = document.getElementById('written-char-pill');
+      const hudState = document.getElementById('exam-written-state');
+      const navWBtn = document.getElementById('nav-written-btn');
 
-      const optsDiv = document.getElementById('exam-opts');
-      optsDiv.innerHTML = '';
-      ['A', 'B', 'C', 'D'].forEach(L => {
-        const btn = document.createElement('button');
-        btn.className = 'opt-btn' + (examAnswers[q.seq] === L ? ' selected' : '');
-        btn.innerHTML = `<span class="opt-key">${L}</span><span>${q.opts[L]}</span>`;
-        btn.onclick = () => {
-          examAnswers[q.seq] = L;
-          document.getElementById('exam-done-count').textContent = Object.keys(examAnswers).length;
-          renderExamQuestion();
-          renderExamNav();
-        };
-        optsDiv.appendChild(btn);
-      });
+      if (st.valid) {
+        pill.className = 'char-pill ready';
+        pill.textContent = `✔ พิมพ์แล้ว ${st.len} ตัวอักษร (ครบเกณฑ์พร้อมส่ง)`;
+        hudState.style.color = 'var(--green)';
+        hudState.textContent = 'พร้อมส่ง ✔';
+        navWBtn.textContent = '✍️ ข้อที่ 21: ข้อวัดใจสุดท้าย — พิมพ์ครบเกณฑ์แล้ว ✔';
+      } else if (st.len >= minWrittenChars && st.unique < minWrittenUnique) {
+        pill.className = 'char-pill';
+        pill.textContent = `⚠️ กรุณาพิมพ์ประโยคและเหตุผลจริง (ไม่พิมพ์ตัวอักษรซ้ำๆ)`;
+        hudState.style.color = 'var(--crimson)';
+        hudState.textContent = 'ยังไม่ผ่านเกณฑ์';
+        navWBtn.textContent = '✍️ ข้อที่ 21: ข้อวัดใจสุดท้าย — กรุณาอธิบายด้วยถ้อยคำจริง';
+      } else {
+        pill.className = 'char-pill';
+        pill.textContent = `พิมพ์แล้ว ${st.len} / ${minWrittenChars} ตัวอักษรขึ้นไป`;
+        hudState.style.color = 'var(--amber)';
+        hudState.textContent = `ยังไม่ครบ (${st.len}/${minWrittenChars})`;
+        navWBtn.textContent = `✍️ ข้อที่ 21: ข้อวัดใจสุดท้าย (แปลและอธิบายเหตุผล) — พิมพ์แล้ว ${st.len}/${minWrittenChars} ตัวอักษร`;
+      }
 
-      document.getElementById('exam-flag-btn').textContent = examFlags.has(q.seq) ? '⚑ ยกเลิกธง' : '⚑ ติดธงทวน';
-      document.getElementById('exam-prev').disabled = (examIdx === 0);
-      document.getElementById('exam-next').textContent = (examIdx === examQuestions.length - 1) ? 'ตรวจทานเสร็จ / ส่งคำตอบ' : 'ข้อถัดไป →';
+      navWBtn.className = 'nav-written-btn'
+        + (examIdx === 20 ? ' current' : '')
+        + (st.valid ? ' ready' : '');
+    }
+
+    function renderCurrentStep() {
+      const mcqPanel = document.getElementById('exam-mcq-panel');
+      const wPanel = document.getElementById('exam-written-panel');
+      const flagBtn = document.getElementById('exam-flag-btn');
+      const prevBtn = document.getElementById('exam-prev');
+      const nextBtn = document.getElementById('exam-next');
+
+      if (examIdx < 20) {
+        mcqPanel.style.display = 'block';
+        wPanel.style.display = 'none';
+        flagBtn.style.display = 'inline-flex';
+
+        const q = examQuestions[examIdx];
+        document.getElementById('exam-counter').textContent = `ข้อที่ ${q.seq} / 20`;
+        document.getElementById('exam-unit-tag').textContent = UNIT_NAMES[q.unit];
+        document.getElementById('exam-q-text').textContent = `${q.seq}. ${q.q}`;
+
+        const optsDiv = document.getElementById('exam-opts');
+        optsDiv.innerHTML = '';
+        ['A', 'B', 'C', 'D'].forEach(L => {
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn' + (examAnswers[q.seq] === L ? ' selected' : '');
+          btn.innerHTML = `<span class="opt-key">${L}</span><span>${escapeHtml(q.opts[L])}</span>`;
+          btn.onclick = () => {
+            examAnswers[q.seq] = L;
+            document.getElementById('exam-done-count').textContent = Object.keys(examAnswers).length;
+            renderCurrentStep();
+            renderExamNav();
+          };
+          optsDiv.appendChild(btn);
+        });
+
+        flagBtn.textContent = examFlags.has(q.seq) ? '⚑ ยกเลิกธง' : '⚑ ติดธงทวน';
+        prevBtn.disabled = (examIdx === 0);
+        nextBtn.className = 'btn btn-primary';
+        nextBtn.textContent = (examIdx === 19) ? 'ไปข้อที่ 21 (ข้อวัดใจสุดท้าย) →' : 'ข้อถัดไป →';
+      } else {
+        mcqPanel.style.display = 'none';
+        wPanel.style.display = 'block';
+        flagBtn.style.display = 'none';
+        prevBtn.disabled = false;
+        nextBtn.className = 'btn btn-success';
+        nextBtn.textContent = 'ส่งคำตอบทั้งหมด ✓';
+        handleWrittenInput();
+      }
     }
 
     function renderExamNav() {
@@ -1309,40 +1528,63 @@
         b.textContent = q.seq;
         b.onclick = () => {
           examIdx = idx;
-          renderExamQuestion();
+          renderCurrentStep();
           renderExamNav();
         };
         grid.appendChild(b);
       });
+      handleWrittenInput();
+    }
+
+    function goToWrittenQuestion() {
+      examIdx = 20;
+      renderCurrentStep();
+      renderExamNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function toggleExamFlag() {
+      if (examIdx >= 20) return;
       const seq = examQuestions[examIdx].seq;
       if (examFlags.has(seq)) examFlags.delete(seq);
       else examFlags.add(seq);
-      renderExamQuestion();
+      renderCurrentStep();
       renderExamNav();
     }
 
     function moveExam(delta) {
-      if (delta === 1 && examIdx === examQuestions.length - 1) {
+      if (delta === 1 && examIdx === 20) {
         openSubmitModal();
         return;
       }
       const next = examIdx + delta;
-      if (next >= 0 && next < examQuestions.length) {
+      if (next >= 0 && next <= 20) {
         examIdx = next;
-        renderExamQuestion();
+        renderCurrentStep();
         renderExamNav();
       }
     }
 
     function openSubmitModal() {
       if (isSubmitting) return;
+      const wSt = getWrittenStats();
+      if (!wSt.valid) {
+        openModal({
+          icon: '✍️',
+          title: 'กรุณาทำ "ข้อวัดใจสุดท้าย" (ข้อ 21) ให้ครบก่อนส่ง',
+          bodyHtml: `คุณยังพิมพ์คำตอบใน <strong>ข้อที่ 21</strong> ไม่ครบเกณฑ์ขั้นต่ำ (${wSt.len} / ${minWrittenChars} ตัวอักษร)<br>กรุณาแปลประโยคและอธิบายเหตุผลสั้นๆ ด้วยตนเองก่อนกดส่งคำตอบ`,
+          mode: 'warn-mode',
+          buttons: [
+            { text: 'ไปทำข้อที่ 21 ทันที', cls: 'btn-primary', onClick: () => goToWrittenQuestion() }
+          ]
+        });
+        return;
+      }
+
       const done = Object.keys(examAnswers).length;
       const bodyHtml = done < 20
-        ? `คุณตอบไปแล้ว <strong>${done} / 20 ข้อ</strong> (ยังว่างอีก ${20 - done} ข้อ)<br>ยืนยันส่งคำตอบให้เซิร์ฟเวอร์ตรวจคะแนนตอนนี้หรือไม่?`
-        : 'คุณตอบครบทั้ง <strong>20 ข้อ</strong> แล้ว ยืนยันส่งคำตอบเพื่อตรวจคะแนนทันทีหรือไม่?';
+        ? `คุณตอบข้อปรนัยไปแล้ว <strong>${done} / 20 ข้อ</strong> (ยังว่างอีก ${20 - done} ข้อ) และทำ<strong>ข้อวัดใจสุดท้ายครบแล้ว ✔</strong><br>ยืนยันส่งคำตอบให้เซิร์ฟเวอร์ตรวจคะแนนตอนนี้หรือไม่?`
+        : 'คุณตอบครบทั้ง <strong>20 ข้อปรนัย</strong> และ <strong>ข้อวัดใจสุดท้าย ✔</strong> แล้ว<br>ยืนยันส่งคำตอบเพื่อตรวจคะแนนทันทีหรือไม่?';
       openModal({
         icon: '📝',
         title: 'ยืนยันการส่งคำตอบ',
@@ -1361,17 +1603,17 @@
       disableAntiCheat();
       clearInterval(examTimerId);
 
-      // Build ordered 20-answer string (A,B,,D,...) to send to server for grading
       const ordered = [];
       for (let i = 1; i <= 20; i++) {
         ordered.push(examAnswers[i] || '');
       }
       const answersStr = ordered.join(',');
+      const writtenText = (document.getElementById('written-answer') ? document.getElementById('written-answer').value.trim() : '').slice(0, 350);
 
-      showLoading('กำลังส่งคำตอบให้เซิร์ฟเวอร์ตรวจคะแนน...', 'กรุณาอย่าปิดหน้าต่างนี้');
+      showLoading('กำลังส่งคำตอบให้เซิร์ฟเวอร์ตรวจคะแนน...', 'บันทึกคะแนนปรนัยและข้อวัดใจสุดท้ายลงฐานข้อมูล');
 
       try {
-        const url = `${WEB_APP_URL}?action=submitRemedy&agentId=${encodeURIComponent(agentData.agentId)}&token=${encodeURIComponent(sessionToken)}&answers=${encodeURIComponent(answersStr)}&violations=${violations}&reason=${encodeURIComponent(reason || 'normal')}`;
+        const url = `${WEB_APP_URL}?action=submitRemedy&agentId=${encodeURIComponent(agentData.agentId)}&token=${encodeURIComponent(sessionToken)}&answers=${encodeURIComponent(answersStr)}&writtenAnswer=${encodeURIComponent(writtenText)}&violations=${violations}&reason=${encodeURIComponent(reason || 'normal')}`;
         const res = await fetch(url);
         const result = await res.json();
 
@@ -1384,12 +1626,24 @@
           localStorage.setItem('agentData', JSON.stringify(agentData));
           sessionToken = null;
           renderRemedialResult(result);
+        } else if (result.status === 'validation_error') {
+          isSubmitting = false;
+          showView('view-exam');
+          enableAntiCheat();
+          goToWrittenQuestion();
+          openModal({
+            icon: '✍️',
+            title: 'ข้อวัดใจสุดท้ายยังไม่ผ่านเงื่อนไข',
+            bodyHtml: escapeHtml(result.message || 'กรุณาพิมพ์คำแปลและเหตุผลให้ครบถ้วน'),
+            mode: 'warn-mode',
+            buttons: [{ text: 'ตกลง', cls: 'btn-primary' }]
+          });
         } else {
           renderStatusDashboard();
           openModal({
             icon: '❌',
             title: 'บันทึกผลไม่สำเร็จ',
-            bodyHtml: result.message || 'กรุณารีเฟรชและตรวจสอบสถานะอีกครั้ง',
+            bodyHtml: escapeHtml(result.message || 'กรุณารีเฟรชและตรวจสอบสถานะอีกครั้ง'),
             mode: 'warn-mode',
             buttons: [{ text: 'ตกลง', cls: 'btn-primary' }]
           });
@@ -1415,6 +1669,7 @@
       const cheated = result.cheatTerminated;
       const minsUsed = Math.floor((result.elapsedSec || 0) / 60);
       const secsUsed = (result.elapsedSec || 0) % 60;
+      const writtenBox = document.getElementById('res-written-box');
 
       if (cheated) {
         document.getElementById('res-badge-wrap').innerHTML =
@@ -1431,14 +1686,15 @@
             <strong>ระบบยุติการสอบอัตโนมัติเนื่องจากสลับหน้าจอ/ละเมิดกติกาครบกำหนด</strong><br>
             กรุณารอเวลาพักทบทวน <strong>${mins} นาที</strong> ก่อนเริ่มทำข้อสอบสุ่มชุดใหม่ และห้ามสลับแท็บหรือออกจากหน้าจอระหว่างสอบ
           </div>`;
+        writtenBox.style.display = 'none';
         document.getElementById('res-bars-wrap').style.display = 'none';
         return;
       }
 
       document.getElementById('res-bars-wrap').style.display = 'block';
       document.getElementById('res-badge-wrap').innerHTML = passed
-        ? `<span class="badge badge-pass" style="font-size:14.5px; padding:6px 16px;">✔ สอบแก้ตัวผ่านเกณฑ์ 80% แล้ว!</span>`
-        : `<span class="badge badge-fail" style="font-size:14.5px; padding:6px 16px;">✕ ยังไม่ผ่านเกณฑ์ 80% (ต้องได้อย่างน้อย 16 / 20 ข้อ)</span>`;
+        ? `<span class="badge badge-pass" style="font-size:14.5px; padding:6px 16px;">✔ สอบแก้ตัวผ่านเกณฑ์ 80% และส่งข้อวัดใจครบแล้ว!</span>`
+        : `<span class="badge badge-fail" style="font-size:14.5px; padding:6px 16px;">✕ ยังไม่ผ่านเกณฑ์ (ปรนัยต้อง ≥ 80% และครบข้อวัดใจสุดท้าย)</span>`;
 
       const scoreEl = document.getElementById('res-score-big');
       scoreEl.style.fontSize = '40px';
@@ -1451,15 +1707,34 @@
       if (passed) {
         msgBox.innerHTML = `
           <div class="notice-box notice-pass">
-            <strong>ยินดีด้วย!</strong> เซิร์ฟเวอร์ตรวจคะแนนและปรับคะแนนสอบกลางภาคของคุณเป็น <strong>${result.remedyScore} / 20 คะแนน</strong> เรียบร้อยแล้ว
+            <strong>ยินดีด้วย!</strong> เซิร์ฟเวอร์ตรวจคะแนนและปรับคะแนนสอบกลางภาคของคุณเป็น <strong>${result.remedyScore} / 20 คะแนน</strong> พร้อมบันทึกคำตอบข้อวัดใจสุดท้ายให้คุณครูตรวจอ่านเรียบร้อยแล้ว
+          </div>`;
+      } else if (result.mcqPassed && !result.writtenValid) {
+        const mins = Math.ceil((result.cooldownRemainingSec || 300) / 60);
+        msgBox.innerHTML = `
+          <div class="notice-box notice-wait">
+            <strong>คะแนนปรนัยถึงเกณฑ์ 80% แล้ว แต่คำตอบข้อวัดใจสุดท้ายยังไม่ครบก่อนหมดเวลา</strong><br>
+            กรุณาพักทบทวน <strong>${mins} นาที</strong> แล้วทำใหม่อีกครั้งโดยเผื่อเวลาพิมพ์ข้อที่ 21 ให้ครบนะครับ
           </div>`;
       } else {
         const mins = Math.ceil((result.cooldownRemainingSec || 300) / 60);
         msgBox.innerHTML = `
           <div class="notice-box notice-wait">
-            <strong>ยังไม่ถึงเกณฑ์ 80%</strong> (ขาดอีก ${16 - result.correctCount} ข้อ)<br>
+            <strong>คะแนนปรนัยยังไม่ถึงเกณฑ์ 80%</strong> (ขาดอีก ${Math.max(0, 16 - result.correctCount)} ข้อ)<br>
             กรุณาพักทบทวนเนื้อหา <strong>${mins} นาที</strong> ก่อนเริ่มทำข้อสอบสุ่มชุดใหม่ โดยเน้นหน่วยการเรียนรู้ที่ได้คะแนนน้อยด้านล่าง
           </div>`;
+      }
+
+      if (result.writtenAnswer) {
+        writtenBox.style.display = 'block';
+        const wtSent = (result.writtenTask && result.writtenTask.sentence) ? result.writtenTask.sentence : '';
+        writtenBox.innerHTML = `
+          <strong class="heading-font" style="color:var(--navy);">✍️ คำตอบข้อวัดใจสุดท้ายที่บันทึกส่งครู:</strong><br>
+          <div style="font-size:13px; color:var(--muted); margin:4px 0;">โจทย์: "${escapeHtml(wtSent)}"</div>
+          <div style="color:var(--navy); white-space:pre-wrap;">${escapeHtml(result.writtenAnswer)}</div>
+        `;
+      } else {
+        writtenBox.style.display = 'none';
       }
 
       const barsDiv = document.getElementById('res-unit-bars');
